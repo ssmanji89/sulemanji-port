@@ -15,7 +15,7 @@ topics:
   - professional-practice
 ---
 
-A five-star average answers only one narrow question: how the displayed ratings aggregate. It does not prove that critical reviews were displayed, the seller can resolve a failed order, or a sourcing badge is supported. Treat those as three separate evidence problems before you buy.
+A five-star average answers only one narrow question: how the ratings included in the platform's calculation aggregate. It does not prove that critical reviews were displayed, the seller can resolve a failed order, or a sourcing badge is supported. Treat those as three separate evidence problems before you buy.
 
 I work as a Sr. Services Engineer at Viyu Network Solutions. I developed this analysis with agent-assisted research and checked its factual core against the public Federal Trade Commission and Consumer Financial Protection Bureau sources linked below. It does not describe Viyu systems, products, customers, controls, vendors, architecture, purchasing, or operating practices.
 
@@ -33,7 +33,7 @@ The amount is not the most useful lesson for a shopper. The useful lesson is tha
 
 ## Why can one trust signal not verify another?
 
-A review score is a calculation over the reviews a page chooses to display. Even an honest score cannot establish that the sample is complete, that a sourcing claim is substantiated, or that the seller can resolve a failed order. Those questions need different evidence.
+A displayed average summarizes the ratings included in the platform's calculation; that set may differ from the reviews individually shown on the page. Even an accurate average cannot establish that the visible review sample is complete, that a sourcing claim is substantiated, or that the seller can resolve a failed order. Those questions need different evidence.
 
 | Record | Question | Evidence worth looking for |
 | --- | --- | --- |

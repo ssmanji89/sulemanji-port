@@ -19,7 +19,7 @@ The new federal charitable deduction gives many people who do not itemize a reas
 
 Those limits are ceilings, not automatic deductions or promised tax savings. A useful year-end decision separates four questions: whether the filer is eligible, whether the contribution type qualifies, whether the recipient qualifies, and whether the evidence is sufficient. The amount to give remains a personal values and budget decision.
 
-I work as a Sr. Services Engineer at Viyu Network Solutions. I selected this reader question and made the editorial judgments; research and drafting were materially agent-assisted, and I checked the changing claims against the public IRS and legislative sources linked below. This article does not describe Viyu systems, products, customers, controls, vendors, architecture, adoption, or plans.
+I work as a Sr. Services Engineer at Viyu Network Solutions. Selection, research, source checking, and drafting for this article were materially agent-assisted; the argument is presented under my public writing identity. This article does not describe Viyu systems, products, customers, controls, vendors, architecture, adoption, or plans.
 
 ## What changed for a taxpayer who does not itemize?
 
@@ -41,7 +41,7 @@ That distinction matters because “takes the standard deduction” and “does 
 
 ### 2. Check the contribution
 
-For this specific non-itemizer deduction, the IRS says the contribution must be a qualifying cash contribution made during 2026. The agency's substantiation guidance treats monetary gifts broadly enough to include cash, checks, credit-card payments, electronic funds transfers, and online payment services, but a payment method alone does not make the transfer deductible.
+For this specific non-itemizer deduction, the IRS says the contribution must be a qualifying cash contribution made during 2026. The current [IRS Publication 526](https://www.irs.gov/pub/irs-pdf/p526.pdf), written for 2025 returns, classifies cash contributions as including cash, checks, credit-card payments, electronic funds transfers, and online payment services, but a payment method alone does not make the transfer deductible.
 
 A purchase and a gift are not the same record. [IRS Topic 506](https://www.irs.gov/taxtopics/tc506) says that when a payment provides merchandise, goods, services, or admission in return, only the amount exceeding the fair market value of that benefit may be deductible. A gala ticket, auction purchase, or membership payment should not be filed as though the full charge were an ordinary gift without checking what was received.
 
@@ -101,9 +101,10 @@ This is a general decision framework, not individualized tax advice. IRS instruc
 
 - [IRS: Permanent charitable contribution deduction begins for returns filed next year](https://www.irs.gov/newsroom/irs-reminder-permanent-charitable-contribution-deduction-begins-for-returns-filed-next-year-for-taxpayers-who-do-not-itemize)
 - [IRS Publication 6196: Charitable Contribution Deduction Tips for Non-Itemizers](https://www.irs.gov/pub/irs-pdf/p6196.pdf)
+- [IRS Publication 526: Charitable Contributions](https://www.irs.gov/pub/irs-pdf/p526.pdf)
 - [IRS Topic 506: Charitable contributions](https://www.irs.gov/taxtopics/tc506)
 - [IRS: Charitable organizations substantiation and disclosure requirements](https://www.irs.gov/charities-non-profits/charitable-organizations/charitable-organizations-substantiation-and-disclosure-requirements)
 - [IRS: Tax Exempt Organization Search](https://www.irs.gov/charities-non-profits/search-for-tax-exempt-organizations)
 - [Enrolled H.R. 1, Section 70424](https://www.congress.gov/119/bills/hr1/BILLS-119hr1enr.pdf#page=164)
 
-These sources were reviewed December 1, 2026. The IRS newsroom notice and Publication 6196 describe the new non-itemizer provision, while Topic 506 and the substantiation pages describe broader charitable-contribution rules. Check the final 2026 return instructions and current IRS guidance before filing.
+These sources were reviewed December 1, 2026. The IRS newsroom notice and Publication 6196 describe the new non-itemizer provision, while Publication 526, Topic 506, and the substantiation pages describe broader charitable-contribution and recordkeeping rules. Check the final 2026 return instructions and current IRS guidance before filing.

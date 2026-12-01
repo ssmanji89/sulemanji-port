@@ -43,7 +43,7 @@ Google's current [AI Mode help page](https://support.google.com/websearch/answer
 
 A connection setting and an interaction record are different controls.
 
-Turning off an app can stop future use through that connection. It does not automatically answer what was saved in AI Mode history or Search history while the connection was active. Google's [Search help instructions](https://support.google.com/websearch/answer/16011537) explain that deleting an item from AI Mode history can still leave the corresponding Search history entry, and that the Search history may need to be deleted separately.
+Turning off an app can stop future use through that connection. It does not remove activity that was saved while the connection was active. Google's [Search help instructions](https://support.google.com/websearch/answer/16011537) describe AI Mode personalization as using previous searches and activity saved in Search Services History. Deleting a thread from the AI Mode history panel may leave that activity visible in My Activity for less than 24 hours, where it can also be deleted manually. If a search began with an AI Overview and then moved into AI Mode through “Dive deeper,” deleting the AI Mode thread can still leave the original query in Search history; removing that specific search requires deleting that remaining entry too.
 
 The lesson is not that deletion is impossible. It is that an exit plan has more than one step. Before connecting an app, identify the places where the connection, the conversation, and the underlying source data are managed. If those controls are unclear, test with low-consequence information before using the feature for financial, tax, health, employment, or other sensitive decisions.
 
@@ -58,11 +58,11 @@ Write down four fields before enabling a connection. This is a decision aid, not
 | Job | What bounded result should this connection improve? | Compare recurring travel charges against the card benefits I already have. |
 | Boundary | Which source may be used, and which services receive permission to access it? | Wallet only; no Drive or Gemini app context. |
 | Test | How will I detect a wrong or over-broad answer? | Reconcile every charge and benefit against the original statement and issuer terms. |
-| Exit | When will I disconnect it, and which saved activity will I review? | After the comparison; review AI Mode and Search history the same day. |
+| Exit | When will I disconnect it, and which saved activity will I review? | After the comparison; disconnect Wallet, delete the thread, then check My Activity for remaining AI Mode activity. |
 
 The **job** prevents permanent personalization from becoming the default answer to a temporary question. “Help with my finances” is too broad. “Group these recurring charges so I can inspect them” is bounded enough to test.
 
-The **boundary** makes the consent screen part of the decision. Do not reason from the name of the app alone. Wallet can include payment methods, receipts, and linked financial information. Workspace can cover more than the single document you have in mind. Search history can carry preferences and prior research that are useful in one context and misleading in another.
+The **boundary** makes the consent screen part of the decision. Do not reason from the name of the app alone. Wallet context can reflect spending patterns and cards linked through Wallet. Connecting Drive grants access to a source that can contain more than the single document you have in mind. Search history can carry preferences and prior research that are useful in one context and misleading in another.
 
 The **test** separates retrieval from judgment. Ask the system to identify the records or assumptions that materially shaped the answer when the interface supports that view. Then open the original statement, file, receipt, policy, or authoritative source. A summary is a lead; the underlying record remains the evidence.
 
@@ -98,7 +98,7 @@ Also stop when you do not control the information involved. A personal account c
 
 Do not connect a source merely to see whether the system finds something interesting. Exploration without a question has no natural boundary, no pass condition, and no completion point. It turns a reversible feature into an open-ended data relationship.
 
-Finally, do not assume that Search and the Gemini app have identical controls. Google's announcement describes context moving between the products, while their help pages and histories remain product-specific. Recheck the current support page for the surface you are using, especially while Drive and Gemini app connections are still rolling out.
+Finally, do not assume that Search and the Gemini app have identical controls. The Google sources cited here do not establish that their controls are identical. Check the current support documentation for each product before connecting them, especially while Drive and Gemini app connections are still rolling out.
 
 ## The decision is small enough to write down
 

@@ -1,7 +1,7 @@
 ---
 writing_schema: 2
 layout: writing-article
-title: "Terra's last observation is a data-contract deadline"
+title: "Terra's scheduled observation cutoff is a data-contract deadline"
 description: Separate Terra's lasting archive from workflows that need fresh observations, then validate successor data product by product.
 permalink: /notes/terra-last-observation-data-contract
 published: true
@@ -17,25 +17,25 @@ topics:
   - infrastructure
 ---
 
-NASA's Terra satellite stopped collecting science data on December 1, 2026. Its historical records remain publicly available. Those facts sound contradictory only if a data archive and a stream of new observations are treated as the same service.
+NASA scheduled its Terra satellite to stop collecting science data on December 1, 2026, while keeping the mission's historical records publicly available. As of December 3, the reviewed NASA notices still described the cutoff prospectively rather than confirming that it had occurred. The archive and the stream of new observations are separate services, whatever the mission's current operational state.
 
-For a GIS analyst, researcher, or environmental-data product owner, the useful question is narrower: **which Terra-dependent workflows need a migration now, and which can continue against the archive?**
+For a GIS analyst, researcher, or environmental-data product owner, the useful question is narrower: **which Terra-dependent workflows need a migration around NASA's announced cutoff, and which can continue against the archive?**
 
 The practical deadline is not to replace a satellite name in a configuration file. It is to identify which decisions require new observations, bind each workflow to the exact product it consumes, and prove any successor against an overlap period before the old stream disappears.
 
 I work as a Sr. Services Engineer at Viyu Network Solutions. Research and drafting were materially agent-assisted, and the changing claims were checked against the public NASA sources linked below. This article does not describe Viyu systems, products, customers, controls, vendors, architecture, data sources, adoption, or plans.
 
-## What ended, and what did not?
+## What NASA scheduled, and what remains available
 
-NASA's [November 17 mission notice](https://science.nasa.gov/blogs/science-news/2026/11/17/nasas-terra-mission-to-end/) says Terra would stop collecting science data on December 1 after 27 years of observing Earth. The same notice says decommissioning continues after collection ends, with the remaining fuel used to lower the orbit before spacecraft systems are powered off in January 2027. It also says Terra's data records will remain free and publicly available.
+NASA's [November 17 mission notice](https://science.nasa.gov/blogs/science-news/2026/11/17/nasas-terra-mission-to-end/) says Terra would stop collecting science data on December 1 after 27 years of observing Earth. The same notice schedules decommissioning after the collection cutoff, with the remaining fuel used to lower the orbit before spacecraft systems are powered off in January 2027. It also says Terra's data records will remain free and publicly available.
 
-NASA Earthdata's [notice to data users](https://forum.earthdata.nasa.gov/viewtopic.php?t=8363) adds another boundary: all new observations ceased on December 1, but some products made from already collected observations may arrive later. Historical archives remain available, while users who need updated data should move to alternatives.
+NASA Earthdata's [notice to data users](https://forum.earthdata.nasa.gov/viewtopic.php?t=8363) adds another boundary: it announced that new Terra observations would cease on December 1, while some products made from observations collected before the cutoff might arrive later. The notice says historical archives remain available and directs users who need updated data to alternatives.
 
 That creates four different states:
 
-| Layer | State after December 1 | Decision for a data user |
+| Layer | NASA's announced state after the cutoff | Decision for a data user |
 | --- | --- | --- |
-| New observation | Terra no longer acquires it | Migrate a workflow that depends on current conditions |
+| New observation | Terra was scheduled to stop acquiring it | Migrate a workflow that depends on current conditions |
 | Product processing | Some products may still arrive from earlier observations | Do not confuse a late delivery with a new observation |
 | Historical archive | Existing records remain available | Preserve stable access for retrospective work |
 | Spacecraft | Decommissioning continues into January 2027 | Do not use spacecraft activity as a proxy for data availability |
@@ -98,7 +98,7 @@ Once a replacement passes the comparison, preserve the boundary between the two 
 
 Keep the historical Terra source accessible for reproduction. Reprocessing the entire record into a harmonized product may be appropriate, but it is a separate analytical decision with its own validation. Silently appending new-sensor output to an old series can create a clean-looking line whose break moved from the chart into the method.
 
-The rollback plan also changes after observations stop. A team may be able to roll back code, configuration, or a derived-product release. It cannot restore Terra's future observations. Recovery therefore means retaining the last trusted historical state, correcting the successor workflow, and marking any period whose current data was unavailable or unconfirmed.
+The rollback plan also changes if observations stop as scheduled. A team may be able to roll back code, configuration, or a derived-product release. It cannot restore observations that Terra did not collect. Recovery therefore means retaining the last trusted historical state, correcting the successor workflow, and marking any period whose current data was unavailable or unconfirmed.
 
 ## Where this framework stops
 
@@ -106,7 +106,7 @@ There is no universal Terra replacement. The satellite carried several instrumen
 
 It also does not turn an overlap comparison into permanent certification. Product collections, processing services, calibration, and delivery endpoints can change. Keep the contract and comparison procedure so a later change can be evaluated against the same decision.
 
-Terra's archive remains valuable, but an archive cannot supply tomorrow's observation. Preserve the historical record, migrate only the workflows that require fresh data, and judge continuity at the product-and-decision level rather than by satellite or sensor name.
+NASA scheduled Terra's observation stream to end on December 1. The archive remains valuable, but an archive cannot supply tomorrow's observation. Plan from the announced cutoff, preserve the historical record, migrate only the workflows that require fresh data, and judge continuity at the product-and-decision level rather than by satellite or sensor name.
 
 ## Sources and review note
 

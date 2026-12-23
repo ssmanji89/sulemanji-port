@@ -12,7 +12,12 @@ import type { GmailClient } from "../integrations/gmail";
 import { intakeAcknowledgement } from "../domain/intake-ack";
 
 export interface IntakeRouteDependencies {
-  gmailForEnv?: (env: Env) => GmailClient | null;
+  gmailForEnv?: (
+    env: Env,
+  ) =>
+    | (Pick<GmailClient, "createDiscoveryThread"> &
+      Partial<Pick<GmailClient, "applyCaseLabels">>)
+    | null;
 }
 
 export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) => {
@@ -88,6 +93,7 @@ export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) =
 
     const gmail = dependencies.gmailForEnv?.(c.env);
     if (gmail) {
+      let messageId = "";
       try {
         const thread = await gmail.createDiscoveryThread(
           intakeAcknowledgement({
@@ -99,9 +105,16 @@ export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) =
             waitlisted: placement.waitlisted,
           }),
         );
-        await gmail.applyCaseLabels(thread.messageId);
+        messageId = thread.messageId;
       } catch (error) {
         console.error("intake_acknowledgement_draft_failed", error);
+      }
+      if (messageId && gmail.applyCaseLabels) {
+        try {
+          await gmail.applyCaseLabels(messageId);
+        } catch (error) {
+          console.error("intake_acknowledgement_label_failed", error);
+        }
       }
     }
 

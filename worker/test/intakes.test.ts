@@ -5,7 +5,7 @@ import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Env } from "../src/env";
 import { createIntakeRoutes } from "../src/routes/intakes";
-import type { DiscoveryMessageRequest } from "../src/integrations/gmail";
+import type { DiscoveryMessageRequest, GmailClient } from "../src/integrations/gmail";
 
 const SITE_ORIGIN = "https://www.sulemanji.com";
 const testEnv = env as unknown as Env;
@@ -32,7 +32,10 @@ const valid = {
 describe("intake routes", () => {
   const draftRequests: DiscoveryMessageRequest[] = [];
   const labelCalls: string[] = [];
-  const fakeGmail = {
+  const fakeGmail: Pick<
+    GmailClient,
+    "createDiscoveryThread" | "applyCaseLabels"
+  > = {
     createDiscoveryThread: async (request: DiscoveryMessageRequest) => {
       draftRequests.push(request);
       return { draftId: "draft-1", messageId: "message-1", threadId: "thread-1" };
@@ -155,12 +158,24 @@ describe("intake routes", () => {
   it("rejects AI tools text over 300 characters", async () => {
     const response = await postIntake({ ...valid, aiToolsUsed: "x".repeat(301) });
     expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: "invalid_intake" });
     expect(await caseCount()).toBe(0);
+  });
+
+  it("accepts AI tools text of exactly 300 characters", async () => {
+    const response = await postIntake({
+      ...valid,
+      aiToolsUsed: "x".repeat(300),
+    });
+
+    expect(response.status).toBe(201);
+    expect(await caseCount()).toBe(1);
   });
 
   it("rejects an unknown referral source", async () => {
     const response = await postIntake({ ...valid, referralSource: "billboard" });
     expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: "invalid_intake" });
     expect(await caseCount()).toBe(0);
   });
 
@@ -395,10 +410,26 @@ describe("intake routes", () => {
     const previous = testEnv.FREE_REVIEW_WEEKLY_CAP;
     testEnv.FREE_REVIEW_WEEKLY_CAP = "2.5";
     try {
-      for (let i = 0; i < 10; i += 1) {
+      const firstResponse = await postIntake(valid);
+      const first = (await firstResponse.json()) as {
+        reviewWeekOf: string;
+      };
+      for (let i = 1; i < 3; i += 1) {
+        expect((await postIntake(valid)).status).toBe(201);
+      }
+      const fourthResponse = await postIntake(valid);
+      const fourth = (await fourthResponse.json()) as {
+        reviewPosition: number;
+        reviewWeekOf: string;
+      };
+      for (let i = 4; i < 10; i += 1) {
         expect((await postIntake(valid)).status).toBe(201);
       }
       const eleventh = (await (await postIntake(valid)).json()) as { reviewPosition: number };
+
+      expect(firstResponse.status).toBe(201);
+      expect(fourthResponse.status).toBe(201);
+      expect(fourth.reviewWeekOf).toBe(first.reviewWeekOf);
       expect(eleventh.reviewPosition).toBe(11);
     } finally {
       testEnv.FREE_REVIEW_WEEKLY_CAP = previous;
@@ -409,7 +440,7 @@ describe("intake routes", () => {
     const app = new Hono<{ Bindings: Env }>();
     app.route(
       "/v1",
-      createIntakeRoutes({ gmailForEnv: () => fakeGmail as never }),
+      createIntakeRoutes({ gmailForEnv: () => fakeGmail }),
     );
     const response = await app.fetch(
       new Request("https://api.example/v1/intakes", {
@@ -419,6 +450,10 @@ describe("intake routes", () => {
       }),
       testEnv,
     );
+    const body = (await response.json()) as {
+      reviewPosition: number;
+      reviewWeekOf: string;
+    };
 
     expect(response.status).toBe(201);
     expect(draftRequests).toHaveLength(1);
@@ -428,7 +463,9 @@ describe("intake routes", () => {
     expect(draft.subject).toBe(
       "Your submission to Suleman Manji: review slot 1",
     );
-    expect(draft.bodyText).toContain("week of 20");
+    expect(draft.bodyText).toContain(
+      `Your review slot is ${body.reviewPosition} in the week of ${body.reviewWeekOf}.`,
+    );
     expect(draft.bodyText).not.toContain("$");
     expect(labelCalls).toEqual(["message-1"]);
   });
@@ -438,12 +475,11 @@ describe("intake routes", () => {
     app.route(
       "/v1",
       createIntakeRoutes({
-        gmailForEnv: () =>
-          ({
-            createDiscoveryThread: async () => {
-              throw new Error("gmail unavailable");
-            },
-          }) as never,
+        gmailForEnv: () => ({
+          createDiscoveryThread: async () => {
+            throw new Error("gmail unavailable");
+          },
+        }),
       }),
     );
     const response = await app.fetch(

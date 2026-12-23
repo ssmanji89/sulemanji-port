@@ -24,18 +24,27 @@ app.use(
   }),
 );
 
+const timedFetch = (
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<Response> =>
+  fetch(input, { ...init, signal: AbortSignal.timeout(5_000) });
+
 app.route(
   "/v1",
   createIntakeRoutes({
     gmailForEnv: (env) =>
       env.GMAIL_CLIENT_ID
-        ? createGmailClient({
-            clientId: env.GMAIL_CLIENT_ID,
-            clientSecret: env.GMAIL_CLIENT_SECRET,
-            refreshToken: env.GMAIL_REFRESH_TOKEN,
-            sender: env.GMAIL_SENDER,
-            labelId: env.GMAIL_CLINIC_LABEL,
-          })
+        ? createGmailClient(
+            {
+              clientId: env.GMAIL_CLIENT_ID,
+              clientSecret: env.GMAIL_CLIENT_SECRET,
+              refreshToken: env.GMAIL_REFRESH_TOKEN,
+              sender: env.GMAIL_SENDER,
+              labelId: env.GMAIL_CLINIC_LABEL,
+            },
+            timedFetch,
+          )
         : null,
   }),
 );

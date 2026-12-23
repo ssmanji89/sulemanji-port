@@ -19,7 +19,9 @@ export const intakeAcknowledgement = (
   return {
     caseId: input.caseId,
     to: input.to,
-    subject: `Your submission to Suleman Manji: review slot ${input.reviewPosition}`,
+    subject: input.waitlisted
+      ? `Your submission to Suleman Manji: review slot ${input.reviewPosition}, week of ${input.reviewWeekOf}`
+      : `Your submission to Suleman Manji: review slot ${input.reviewPosition}`,
     bodyText: [
       `Hello ${input.name},`,
       "",

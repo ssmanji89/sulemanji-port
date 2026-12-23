@@ -33,7 +33,7 @@ Questions about these terms go to <a href="mailto:{{ site.email | escape }}">thi
 
 ## Previous version: 2026-07-11
 
-## Priority Discovery deposit
+### Priority Discovery deposit
 
 One Priority Discovery Deposit covers one defined messy problem and includes:
 
@@ -46,7 +46,7 @@ One Priority Discovery Deposit covers one defined messy problem and includes:
 
 New or materially different problems require a separate intake. The agent must identify topic expansion rather than silently absorbing it into the original case.
 
-## Refund and credit rules
+### Refund and credit rules
 
 - Payment alone does not make the deposit non-refundable.
 - The deposit becomes non-refundable when the first discovery email is successfully sent because delivery has begun.
@@ -66,7 +66,7 @@ Live checkout is enabled only for eligible Priority Discovery cases that have pa
 Live checkout is unavailable until legal/tax review is recorded.
 {% endif %}
 
-## Safety boundaries
+### Safety boundaries
 
 Do not submit secrets, API keys, passwords, tokens, production credentials, attachments, regulated records, sensitive third-party data, or material you lack authority to share.
 

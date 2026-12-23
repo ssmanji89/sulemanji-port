@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Privacy Notice
-description: Privacy notice for sulemanji.com and continuing service of previously submitted Work With Me cases.
+description: How sulemanji.com handles data from the Work With Me intake, the site, and cases kept for their retention period.
 permalink: /privacy
 ---
 
@@ -9,9 +9,9 @@ permalink: /privacy
 
 Version: 2026-12-23
 
-This notice covers the public portfolio site and the Work With Me intake. New Work With Me intake is available at /work-with-me/ and collects the fields shown on that form: name, email, what the business does, which AI tools were used, a link to the product and how the visitor heard about the offer.
+This notice covers the public portfolio site and the Work With Me intake. New Work With Me intake is available at /work-with-me/ and collects the fields shown on that form: name, email, what the business does, what a finished result should let you do, what you have tried so far, which AI tools were used, a link to the product and how the visitor heard about the offer.
 
-## Previously submitted Work With Me data
+## Work With Me data
 
 For cases submitted through the intake, AI participates in discovery and blueprint generation, and Suleman may review any thread.
 

@@ -49,6 +49,7 @@ Do not send passwords, keys, tokens or customer data. A link to the code is enou
   <label class="form-field">What have you tried so far? <textarea name="priorAttempts" maxlength="3000"></textarea></label>
   <label class="form-field">How did you hear about this?
     <select name="referralSource">
+      <option value="" disabled selected>Choose one</option>
       <option value="search">Search or an AI answer</option>
       <option value="upwork">Upwork</option>
       <option value="reddit">Reddit</option>

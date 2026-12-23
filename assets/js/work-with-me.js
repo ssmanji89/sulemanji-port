@@ -26,6 +26,8 @@
       desiredOutcome: String(formData.get("desiredOutcome") || "").trim(),
       priorAttempts: String(formData.get("priorAttempts") || "").trim(),
       sanitizedLinks: splitLinks(formData.get("sanitizedLinks")),
+      aiToolsUsed: String(formData.get("aiToolsUsed") || "").trim(),
+      referralSource: String(formData.get("referralSource") || "other"),
       path: String(formData.get("path") || ""),
       termsAccepted: formData.get("termsAccepted") === "on",
       website: String(formData.get("website") || ""),
@@ -57,7 +59,7 @@
           });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || "submission_failed");
-          window.location.assign(result.next === 'checkout_pending' ? `/work-with-me/priority?case=${encodeURIComponent(result.caseToken)}` : `/work-with-me/thanks?case=${encodeURIComponent(result.caseToken)}`);
+          window.location.assign("/work-with-me/thanks");
         } catch (_) { status.textContent = "Submission failed. Your text remains here; try again or email ssmanji89@gmail.com."; }
         finally { submit.disabled = false; }
       });

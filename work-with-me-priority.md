@@ -1,11 +1,11 @@
 ---
 layout: default
-title: "Priority discovery has retired"
-description: "Priority discovery has retired. Continue to the current portfolio page."
+title: "Priority discovery has moved"
+description: "Priority discovery has moved. Continue to the current offer page."
 permalink: /work-with-me/priority/
 noindex: true
 sitemap: false
-redirect_target: "/contact/"
-redirect_title: "Priority discovery has retired"
-redirect_label: "Contact"
+redirect_target: "/work-with-me/"
+redirect_title: "Priority discovery has moved"
+redirect_label: "Work with me"
 ---

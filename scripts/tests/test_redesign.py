@@ -27,7 +27,7 @@ class RedesignShellTests(unittest.TestCase):
     def test_main_navigation_and_business_destination(self):
         navigation = (ROOT / "_data/navigation.yml").read_text()
         labels = [line.split(": ", 1)[1] for line in navigation.splitlines() if line.startswith("- title:")]
-        self.assertEqual(labels, ["Explore", "Writing", "About", "Contact"])
+        self.assertEqual(labels, ["Explore", "Writing", "About", "Work with me", "Contact"])
         self.assertIn("/explore/", navigation)
         header = (ROOT / "_includes/site-header.html").read_text()
         self.assertNotIn("https://viyu.net/contact-support/contact-us/", header)
@@ -109,10 +109,9 @@ class RedesignShellTests(unittest.TestCase):
         self.assertEqual(len(findings), 1)
         self.assertIn("unsupported hours-saved claim", findings[0])
 
-    def test_privacy_notice_limits_intake_to_previously_submitted_cases(self):
+    def test_privacy_notice_describes_the_open_intake(self):
         notice = (ROOT / "privacy.md").read_text()
-        self.assertIn("New Work With Me intake is not available.", notice)
-        self.assertIn("cases submitted before intake closed", notice)
+        self.assertIn("New Work With Me intake is available at /work-with-me/", notice)
         self.assertIn("90 days after case closure", notice)
 
     def test_stale_resume_assets_are_absent_from_public_output(self):

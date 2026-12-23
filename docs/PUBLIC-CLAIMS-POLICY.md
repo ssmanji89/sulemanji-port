@@ -1,6 +1,6 @@
 # Agent Claims Policy — Suleman Manji public/professional claims
 
-**Status:** FINAL v1.0 (2026-08-30). Formalized from `do-not-claim.md` (31 entries) per owner directive. This is the normative document; `do-not-claim.md` remains the evidence appendix behind it.
+**Status:** FINAL v1.0 (2026-08-30). Formalized from `do-not-claim.md` (31 entries) per owner directive. This is the normative document; `do-not-claim.md` remains the evidence appendix behind it. Amended 2026-12-23: section 1 records the owner decision to reopen the site's offer intake.
 **Binds:** every agent producing, editing, or reviewing content about Suleman Manji's professional work — site pages, resume, PDFs, case studies, field notes, READMEs, PR descriptions, social copy, and any text another person might read.
 **Enforcement:** `sulemanji/scripts/verify_public_safety.py` mechanically enforces §4 and parts of §3; everything else is judgment this document settles. A verifier pass is necessary, never sufficient.
 
@@ -19,6 +19,7 @@ A claim failing any question is either dropped or rewritten until it passes — 
 - **Purpose:** help visitors understand the person through a useful account of professional practice, independent projects, current and historical work, and interests pursued for their own sake. Organize around what a visitor may want to explore; do not turn every subject into a sales pitch or an argument for personal promotion. Business delivery remains with Viyu.
 - Implementation honesty: platform work is *materially agent-assisted*; his stated role is architecture, contracts, orchestration, review standards, and evidence judgment. Keep that sentence-shape; never imply hand-typed volume.
 - **Business contact routing (owner decision 2026-11-25):** he is an FTE at Viyu. Route business inquiries directly to Viyu Network Solutions at <https://viyu.net/contact-support/contact-us/>. Personal correspondence and professional opportunities may still use the existing public contact and profile links. Public workshop promotion, personal project intake, and paid-discovery admission are retired. Do not collect business details on the personal site or infer an independent consultancy, agency, fee arrangement, availability guarantee, or delivery commitment. Preserve the personal life-profile and actual employer identity.
+- **Offer on this site (owner decision 2026-12-23, replaces the routing bullet above for one service):** Suleman sells one service through this site as his own independent practice: a free intake and review of an app, dashboard or tool that an owner started with an AI tool, followed by a price given by email. The intake collects name, email, what the business does, which AI tools were used, a link to the product and how the visitor heard about the offer, and nothing else. No price appears on the site and no payment is taken through it. Managed IT and infrastructure inquiries still go to Viyu Network Solutions. Suleman remains a full-time employee of Viyu; Viyu client names and Viyu internal systems never appear on this site. Claims about results remain subject to §0 and §3.
 
 ## §2. Attribution (NEVER violate)
 

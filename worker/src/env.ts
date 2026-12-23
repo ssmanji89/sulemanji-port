@@ -3,6 +3,7 @@ export type Env = {
   PRIORITY_DISCOVERY: Workflow<{ caseId: string }>;
   SERVICE_MODE?: "setup" | "live" | string;
   PUBLIC_OFFER_MODE?: string;
+  FREE_REVIEW_WEEKLY_CAP?: string;
   SITE_ORIGIN: string;
   TERMS_VERSION: string;
   TURNSTILE_SECRET: string;

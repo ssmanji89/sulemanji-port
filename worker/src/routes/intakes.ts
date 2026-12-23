@@ -1,5 +1,10 @@
 import { Hono } from "hono";
 import { IntakeInput, type CaseStatus } from "../domain/case";
+import {
+  FREE_REVIEW_WEEKLY_CAP_DEFAULT,
+  reviewPlacement,
+  weekStartCentral,
+} from "../domain/review-window";
 import type { Env } from "../env";
 import { D1CaseRepository } from "../repositories/cases";
 import { verifyTurnstile } from "../security/turnstile";
@@ -67,7 +72,21 @@ export const createIntakeRoutes = () => {
       parsed.data.path === "priority" ? "priority_checkout_pending" : "case_queued",
     );
 
-    return c.json({ caseToken: created.publicToken, next }, 201);
+    const reviewedThisWeek = await repository.countCasesCreatedSince(
+      weekStartCentral(new Date()).toISOString(),
+    );
+    const cap = Number(c.env.FREE_REVIEW_WEEKLY_CAP) || FREE_REVIEW_WEEKLY_CAP_DEFAULT;
+    const placement = reviewPlacement(reviewedThisWeek, cap, new Date());
+
+    return c.json(
+      {
+        caseToken: created.publicToken,
+        next,
+        reviewPosition: placement.reviewPosition,
+        reviewWeekOf: placement.reviewWeekOf,
+      },
+      201,
+    );
   });
 
   app.get("/cases/:token", async (c) => {

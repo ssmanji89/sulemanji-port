@@ -44,10 +44,13 @@ describe("intake routes", () => {
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe(
       SITE_ORIGIN,
     );
-    await expect(response.json()).resolves.toEqual({
-      caseToken: expect.any(String),
-      next: "normal_queue",
-    });
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(Object.keys(body).sort()).toEqual(
+      ["caseToken", "next", "reviewPosition", "reviewWeekOf"].sort(),
+    );
+    expect(body.next).toBe("normal_queue");
+    expect(body.reviewPosition).toBe(1);
+    expect(typeof body.caseToken).toBe("string");
 
     const caseRecord = await testEnv.DB.prepare(
       "SELECT status, path FROM cases WHERE email = ?",
@@ -310,6 +313,40 @@ describe("intake routes", () => {
       updatedAt: expect.any(String),
       closedAt: null,
     });
+  });
+
+  it("keeps a submission above the weekly cap and names the following week", async () => {
+    Object.assign(testEnv, { FREE_REVIEW_WEEKLY_CAP: "2" });
+
+    const first = (await (await postIntake(valid)).json()) as {
+      reviewPosition: number;
+      reviewWeekOf: string;
+    };
+    await postIntake(valid);
+    const thirdResponse = await postIntake(valid);
+    const third = (await thirdResponse.json()) as {
+      reviewPosition: number;
+      reviewWeekOf: string;
+    };
+
+    expect(thirdResponse.status).toBe(201);
+    expect(first.reviewPosition).toBe(1);
+    expect(third.reviewPosition).toBe(3);
+    expect(third.reviewWeekOf).not.toBe(first.reviewWeekOf);
+    expect(await caseCount()).toBe(3);
+  });
+
+  it("restores the default cap of ten when the variable is blank", async () => {
+    Object.assign(testEnv, { FREE_REVIEW_WEEKLY_CAP: "" });
+
+    for (let i = 0; i < 10; i += 1) {
+      expect((await postIntake(valid)).status).toBe(201);
+    }
+    const eleventh = (await (await postIntake(valid)).json()) as {
+      reviewPosition: number;
+    };
+
+    expect(eleventh.reviewPosition).toBe(11);
   });
 });
 

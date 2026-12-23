@@ -500,6 +500,14 @@ export class D1CaseRepository implements CaseRepository {
     return { id, publicToken };
   }
 
+  async countCasesCreatedSince(createdSince: string): Promise<number> {
+    const result = await this.db
+      .prepare("SELECT COUNT(*) AS count FROM cases WHERE created_at >= ?")
+      .bind(createdSince)
+      .first<{ count: number }>();
+    return result?.count ?? 0;
+  }
+
   async getByPublicToken(token: string): Promise<PublicCase | null> {
     const publicTokenHash = await sha256(token);
     const row = await this.db

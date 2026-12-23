@@ -8,6 +8,7 @@ import {
   createStripeAdapter,
   type BalanceCheckoutSessionRequest,
 } from "../integrations/stripe";
+import { isWithinCallWindow } from "../domain/call-windows";
 import { D1CaseRepository } from "../repositories/cases";
 
 export type BalanceCheckoutRequest = BalanceCheckoutSessionRequest;
@@ -58,7 +59,7 @@ export const createQuoteRoutes = (
       calendarId: c.env.GOOGLE_CALENDAR_ID,
       durationMinutes: quote.durationMinutes,
       from: now.toISOString(),
-      to: new Date(now.getTime() + 14 * 86_400_000).toISOString(),
+      to: new Date(now.getTime() + 21 * 86_400_000).toISOString(),
     });
 
     return c.json({
@@ -83,6 +84,10 @@ export const createQuoteRoutes = (
     );
     if (!quote || !quoteIsAvailable(quote.expiresAt, quote.caseStatus)) {
       return c.json({ error: "quote_unavailable" }, 404);
+    }
+
+    if (!isWithinCallWindow(new Date(body.startsAt))) {
+      return c.json({ error: "slot_unavailable" }, 409);
     }
 
     const calendar = calendarForEnv(c.env);

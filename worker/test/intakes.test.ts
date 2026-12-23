@@ -342,6 +342,19 @@ describe("intake routes", () => {
     expect(await caseCount()).toBe(0);
   });
 
+  it("returns only public fields for a submitted case", async () => {
+    const created = (await (await postIntake(valid)).json()) as { caseToken: string };
+
+    const response = await SELF.fetch(`https://api.example/v1/cases/${created.caseToken}`);
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(Object.keys(body).sort()).toEqual(
+      ["closedAt", "contextType", "createdAt", "path", "status", "updatedAt"].sort(),
+    );
+    expect(body.status).toBe("normal_queue");
+  });
+
   it("keeps a submission above the weekly cap and names the following week", async () => {
     const previous = testEnv.FREE_REVIEW_WEEKLY_CAP;
     Object.assign(testEnv, { FREE_REVIEW_WEEKLY_CAP: "2" });

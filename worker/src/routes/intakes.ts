@@ -55,6 +55,9 @@ export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) =
     if (!parsed.success || hasUnsafeContent(parsed.data)) {
       return c.json({ error: "invalid_intake" }, 422);
     }
+    if (parsed.data.path === "priority") {
+      return c.json({ error: "invalid_intake" }, 422);
+    }
 
     const ip = c.req.header("CF-Connecting-IP");
     const turnstileOk = await verifyTurnstile(
@@ -80,7 +83,7 @@ export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) =
         },
       },
       next,
-      parsed.data.path === "priority" ? "priority_checkout_pending" : "case_queued",
+      "case_queued",
     );
 
     const now = new Date();

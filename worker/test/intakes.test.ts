@@ -334,27 +334,12 @@ describe("intake routes", () => {
     await expect(caseCount()).resolves.toBe(0);
   });
 
-  it("returns only customer-safe state for a public case token", async () => {
-    const created = await postIntake({ ...valid, path: "priority" });
-    const { caseToken } = (await created.json()) as { caseToken: string };
+  it("rejects the paid priority path on the public intake", async () => {
+    const response = await postIntake({ ...valid, path: "priority" });
 
-    const response = await SELF.fetch(
-      `https://api.example/v1/cases/${caseToken}`,
-      { headers: { origin: SITE_ORIGIN } },
-    );
-
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Access-Control-Allow-Origin")).toBe(
-      SITE_ORIGIN,
-    );
-    await expect(response.json()).resolves.toEqual({
-      contextType: "professional",
-      path: "priority",
-      status: "checkout_pending",
-      createdAt: expect.any(String),
-      updatedAt: expect.any(String),
-      closedAt: null,
-    });
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: "invalid_intake" });
+    expect(await caseCount()).toBe(0);
   });
 
   it("keeps a submission above the weekly cap and names the following week", async () => {

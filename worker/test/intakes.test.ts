@@ -137,6 +137,18 @@ describe("intake routes", () => {
     await expect(caseCount()).resolves.toBe(0);
   });
 
+  it("rejects AI tools text over 300 characters", async () => {
+    const response = await postIntake({ ...valid, aiToolsUsed: "x".repeat(301) });
+    expect(response.status).toBe(422);
+    expect(await caseCount()).toBe(0);
+  });
+
+  it("rejects an unknown referral source", async () => {
+    const response = await postIntake({ ...valid, referralSource: "billboard" });
+    expect(response.status).toBe(422);
+    expect(await caseCount()).toBe(0);
+  });
+
   it("silently accepts honeypot submissions without persistence", async () => {
     const response = await postIntake({
       ...valid,

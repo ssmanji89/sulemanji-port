@@ -44,6 +44,7 @@ describe("retention", () => {
       problem: "[redacted]",
       desired_outcome: "[redacted]",
       prior_attempts: "[redacted]",
+      ai_tools_used: "[redacted]",
       sanitized_links_json: "[]",
       redacted_at: "2026-04-02T00:00:00.000Z",
     });
@@ -182,10 +183,18 @@ const seedClosedCase = async (id: string, closedAt: string): Promise<void> => {
     ),
     testEnv.DB.prepare(
       `INSERT INTO intakes (
-        case_id, problem, desired_outcome, prior_attempts,
+        case_id, problem, desired_outcome, prior_attempts, ai_tools_used,
         sanitized_links_json, redacted_at
-      ) VALUES (?, ?, ?, ?, ?, ?)`,
-    ).bind(id, "problem", "outcome", "attempts", "[\"https://example.com\"]", null),
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(
+      id,
+      "problem",
+      "outcome",
+      "attempts",
+      "Lovable and Cursor",
+      "[\"https://example.com\"]",
+      null,
+    ),
     testEnv.DB.prepare(
       `INSERT INTO discovery_state (
         case_id, workflow_id, gmail_thread_id, state_json,
@@ -232,8 +241,8 @@ const seedBooking = async (caseId: string): Promise<void> => {
 
 const intakeText = async (caseId: string) =>
   testEnv.DB.prepare(
-    `SELECT problem, desired_outcome, prior_attempts, sanitized_links_json,
-      redacted_at
+    `SELECT problem, desired_outcome, prior_attempts, ai_tools_used,
+      sanitized_links_json, redacted_at
     FROM intakes
     WHERE case_id = ?`,
   )

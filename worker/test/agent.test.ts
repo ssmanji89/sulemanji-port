@@ -39,7 +39,7 @@ describe("agent contracts and risk policy", () => {
     const safeRoutine = fixtures.find((fixture) => fixture.name === "safe routine")!
       .input as AgentInput;
 
-    expect(safeRoutine.intake.workshopCategory).toBe("ai_business_operations");
+    expect(safeRoutine.intake.workshopCategory).toBe("operations_portal_or_erp");
   });
 
   it("holds regulated, surveillance, credential, third-party-sensitive, destructive, and topic-expansion cases before model calls", () => {

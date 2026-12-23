@@ -30,7 +30,9 @@ SERVICE_PAGE = """<!doctype html><html><head><meta name="robots" content="noinde
 class OfferSiteChecks(unittest.TestCase):
     def setUp(self):
         self.module = load()
-        self.root = Path(tempfile.mkdtemp())
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
         self.site = self.root / "_site"
 
     def write(self, route, html):

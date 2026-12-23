@@ -3,6 +3,8 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import sys
+from urllib.parse import urlsplit
+import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +46,15 @@ def load(site_dir, route):
         if path.exists():
             return Page(path.read_text(encoding="utf-8"))
     return None
+
+
+def sitemap_paths(text):
+    """Return the path of every <loc> in a sitemap, or None when it is not well-formed."""
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+    return {urlsplit((element.text or "").strip()).path for element in root.iter() if element.tag.split("}")[-1] == "loc"}
 
 
 def check_offer_site(site_dir: Path):
@@ -89,14 +100,22 @@ def check_offer_site(site_dir: Path):
     if quote is not None and not any("work-with-me-quote.js" in src for src in quote.scripts):
         failures.append("work-with-me/quote: existing paid-case servicing script is missing")
 
+    assets = site_dir.parent / "assets"
+    if assets.is_dir() and not (assets / "js" / "work-with-me-quote.js").is_file():
+        failures.append("assets/js/work-with-me-quote.js: paid-case servicing script is missing")
+
     sitemap = site_dir / "sitemap.xml"
     if sitemap.exists():
-        text = sitemap.read_text(encoding="utf-8")
-        if f"<loc>https://www.sulemanji.com/{OFFER_ROUTE}/</loc>" not in text:
-            failures.append(f"{OFFER_ROUTE}: offer page is missing from the sitemap")
-        for route in (*MOVED_ROUTES, *SERVICING_ROUTES):
-            if f"<loc>https://www.sulemanji.com/{route}" in text:
-                failures.append(f"{route}: retired or servicing route is promoted in sitemap")
+        loc_paths = sitemap_paths(sitemap.read_text(encoding="utf-8"))
+        if loc_paths is None:
+            failures.append("sitemap.xml: sitemap cannot be parsed")
+        else:
+            paths = {path.rstrip("/") or "/" for path in loc_paths}
+            if f"/{OFFER_ROUTE}" not in paths:
+                failures.append(f"{OFFER_ROUTE}: offer page is missing from the sitemap")
+            for route in (*MOVED_ROUTES, *SERVICING_ROUTES):
+                if f"/{route}" in paths:
+                    failures.append(f"{route}: retired or servicing route is promoted in sitemap")
 
     return failures
 

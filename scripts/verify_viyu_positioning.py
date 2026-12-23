@@ -19,6 +19,8 @@ PUBLIC_FILES = [
     ROOT / "work" / "mathematical-verification.md",
     ROOT / "experience.md",
     ROOT / "resume.md",
+    ROOT / "work-with-me.md",
+    ROOT / "work-with-me-terms.md",
 ]
 PUBLIC_METADATA_FILES = [
     ROOT / "_config.yml",
@@ -62,6 +64,9 @@ REQUIRED_BY_FILE = {
     "work-cases.yml": [
         "Service delivery with AI agents",
         "Business delivery is through Viyu",
+    ],
+    "work-with-me.md": [
+        "This is my own practice, separate from my employer",
     ],
 }
 

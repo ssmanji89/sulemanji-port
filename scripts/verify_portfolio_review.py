@@ -142,12 +142,17 @@ def verify(root):
             check(profiles[0].get('mainEntity') == {'@id': PERSON_ID}, route, 'profile references shared Person')
         check(any(node.get('@type') in ('WebPage', 'WebSite', 'BlogPosting', 'Article') for node in nodes), route, 'SEO page schema retained')
         check(not any('portfolio-rewrite.css' in a.get('href', '') for a in doc.elements('link')), route, 'retired homepage stylesheet absent')
-        if route in ('/work-with-me/', '/work-with-me/personal/', '/work-with-me/priority/'):
-            check(not doc.elements('form'), route, 'retired admission route has no form')
-            check(not any('work-with-me.js' in a.get('src', '') or 'turnstile' in a.get('src', '') for a in doc.elements('script')), route, 'retired admission route has no intake scripts')
-            check(doc.meta('robots') == ['noindex,follow'], route, 'retired admission route is noindex')
+        if route == '/work-with-me/':
+            check(len(doc.elements('form')) >= 1, route, 'offer route has the intake form')
+            check(any('work-with-me.js' in a.get('src', '') for a in doc.elements('script')), route, 'offer route loads the intake script')
+            check(doc.meta('robots') != ['noindex,follow'], route, 'offer route is indexable')
+            check(not any(a.get('http-equiv', '').lower() == 'refresh' for a in doc.elements('meta')), route, 'offer route does not redirect')
+        if route in ('/work-with-me/personal/', '/work-with-me/priority/'):
+            check(not doc.elements('form'), route, 'moved admission route has no form')
+            check(not any('work-with-me.js' in a.get('src', '') or 'turnstile' in a.get('src', '') for a in doc.elements('script')), route, 'moved admission route has no intake scripts')
+            check(doc.meta('robots') == ['noindex,follow'], route, 'moved admission route is noindex')
             check(any(a.get('http-equiv', '').lower() == 'refresh' for a in doc.elements('meta')), route, 'compatibility redirect is present')
-        if route.startswith('/work-with-me/') and route not in ('/work-with-me/personal/', '/work-with-me/priority/'):
+        if route in ('/work-with-me/quote', '/work-with-me/thanks', '/work-with-me/terms'):
             check(doc.meta('robots') == ['noindex,follow'], route, 'obligation servicing route is noindex')
         for tag, attrs in doc.tags:
             reference = attrs.get('href') if tag in ('a', 'link') else attrs.get('src') if tag in ('script', 'img') else None

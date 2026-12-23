@@ -9,9 +9,29 @@ sitemap: false
 
 # Work With Me Service Terms
 
-Version: 2026-07-11
+Version: 2026-12-23
 
-These terms cover the Work With Me intake, normal review, and Priority Discovery path.
+These terms cover the free intake and review offered at /work-with-me/.
+
+## Free review
+
+- The intake and the review of the product you link to are free.
+- I look at up to ten new submissions a week, in the order received. If a week is full, your submission is held for the following week and the confirmation tells you which week.
+- A review ends with an email. If the work fits, that email gives a price for the work you agree to. You pay nothing unless you accept it in writing.
+- No result, launch date or outcome is promised by the review.
+- Do not send passwords, keys, tokens or customer data. A link to the code is enough. I do not accept attachments through the intake.
+
+## If you go ahead
+
+- Paid work starts only after you accept a written price.
+- The work happens in your own repository and accounts. You own the code and the data.
+- You receive a written summary of what changed and how it was tested.
+
+## Contact
+
+Questions about these terms go to <a href="mailto:{{ site.email | escape }}">this address</a>.
+
+## Previous version: 2026-07-11
 
 ## Priority Discovery deposit
 

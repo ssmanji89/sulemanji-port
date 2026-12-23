@@ -9,7 +9,7 @@ permalink: /privacy
 
 Version: 2026-11-25
 
-This notice covers the public portfolio site and continuing service or retention obligations for cases submitted through Work With Me before new submissions were closed. New Work With Me intake is not available.
+This notice covers the public portfolio site and continuing service or retention obligations for cases submitted through Work With Me before new submissions were closed. New Work With Me intake is available at /work-with-me/ and collects the fields shown on that form: name, email, what the business does, which AI tools were used, a link to the product and how the visitor heard about the offer.
 
 ## Previously submitted Work With Me data
 

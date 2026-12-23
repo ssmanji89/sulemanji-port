@@ -15,7 +15,7 @@ describe("admin review routes", () => {
           path: "normal",
           status: "normal_queue",
           contextType: "professional",
-          workshopCategory: "ai_business_operations",
+          workshopCategory: "dashboard_or_report",
           problem: "A manual intake queue needs review before any automation should be proposed.",
           desiredOutcome: "A clear next step without forcing payment.",
           sanitizedLinkCount: 1,
@@ -46,7 +46,7 @@ describe("admin review routes", () => {
     expect(html).toContain("Open intake queue");
     expect(html).toContain("Normal Customer");
     expect(html).toContain("normal_queue");
-    expect(html).toContain("AI Business Operations");
+    expect(html).toContain("Dashboard or report over existing data");
     expect(html).toContain("A manual intake queue needs review");
     expect(html).toContain("/v1/admin/cases/case_1/approve-draft");
     expect(html).toContain('name="draftId" value="draft_1"');
@@ -461,7 +461,7 @@ describe("admin review routes", () => {
           launchReviewRequired: true,
           intake: {
             contextType: "professional" as const,
-            workshopCategory: "ai_business_operations" as const,
+            workshopCategory: "dashboard_or_report" as const,
             problem: "We need to turn a messy intake process into a clearer workflow.",
             desiredOutcome: "A scoped blueprint and session agenda.",
             priorAttempts: "",
@@ -518,7 +518,7 @@ describe("admin review routes", () => {
           launchReviewRequired: true,
           intake: {
             contextType: "professional" as const,
-            workshopCategory: "ai_business_operations" as const,
+            workshopCategory: "dashboard_or_report" as const,
             problem: "We need to turn a messy intake process into a clearer workflow.",
             desiredOutcome: "A scoped blueprint and session agenda.",
             priorAttempts: "",

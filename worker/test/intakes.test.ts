@@ -13,13 +13,15 @@ const valid = {
   name: "Ada Lovelace",
   email: "ada@example.com",
   contextType: "professional",
-  workshopCategory: "github_codebase_review",
+  workshopCategory: "finish_ai_built_app",
   problem:
-    "A recurring intake process is copied manually between email and a tracker.",
+    "I built a booking tool with an AI assistant. It works in the demo but drops bookings.",
   desiredOutcome:
-    "A reviewed workflow with explicit handoffs and approval boundaries.",
-  priorAttempts: "A spreadsheet checklist.",
-  sanitizedLinks: [],
+    "Customers can book and pay without me re-entering anything by hand.",
+  priorAttempts: "I asked the same assistant to fix it three times.",
+  aiToolsUsed: "Lovable and Cursor",
+  referralSource: "reddit",
+  sanitizedLinks: ["https://github.com/ada/booking-tool"],
   path: "normal",
   termsAccepted: true,
   turnstileToken: "test-pass",
@@ -55,10 +57,36 @@ describe("intake routes", () => {
     expect(caseRecord).toEqual({ status: "normal_queue", path: "normal" });
   });
 
+  it("stores the AI tools used, the referral source and the new category", async () => {
+    const response = await postIntake(valid);
+    expect(response.status).toBe(201);
+
+    const row = await testEnv.DB.prepare(
+      "SELECT workshop_category, ai_tools_used, referral_source FROM intakes",
+    ).first<{ workshop_category: string; ai_tools_used: string; referral_source: string }>();
+
+    expect(row).toEqual({
+      workshop_category: "finish_ai_built_app",
+      ai_tools_used: "Lovable and Cursor",
+      referral_source: "reddit",
+    });
+  });
+
+  it("defaults the two new fields when a client omits them", async () => {
+    const { aiToolsUsed, referralSource, ...legacy } = valid;
+    const response = await postIntake(legacy);
+
+    expect(response.status).toBe(201);
+    const row = await testEnv.DB.prepare(
+      "SELECT ai_tools_used, referral_source FROM intakes",
+    ).first<{ ai_tools_used: string; referral_source: string }>();
+    expect(row).toEqual({ ai_tools_used: "", referral_source: "other" });
+  });
+
   it("persists the selected workshop category", async () => {
     const response = await postIntake({
       ...valid,
-      workshopCategory: "ai_business_operations",
+      workshopCategory: "dashboard_or_report",
     });
 
     expect(response.status).toBe(201);
@@ -67,7 +95,7 @@ describe("intake routes", () => {
     )
       .bind(valid.email)
       .first<{ workshop_category: string }>();
-    expect(intake).toEqual({ workshop_category: "ai_business_operations" });
+    expect(intake).toEqual({ workshop_category: "dashboard_or_report" });
   });
 
   it("defaults missing workshop category for legacy submissions", async () => {
@@ -331,6 +359,8 @@ const schemaStatements = [
       problem TEXT NOT NULL,
       desired_outcome TEXT NOT NULL,
       prior_attempts TEXT NOT NULL,
+      ai_tools_used TEXT NOT NULL DEFAULT '',
+      referral_source TEXT NOT NULL DEFAULT 'other',
       sanitized_links_json TEXT NOT NULL,
       redacted_at TEXT
     )`,

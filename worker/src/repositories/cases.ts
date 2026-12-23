@@ -352,8 +352,9 @@ export class D1CaseRepository implements CaseRepository {
         .prepare(
           `INSERT INTO intakes (
             case_id, workshop_category, problem, desired_outcome,
-            prior_attempts, sanitized_links_json, redacted_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            prior_attempts, ai_tools_used, referral_source,
+            sanitized_links_json, redacted_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
           id,
@@ -361,6 +362,8 @@ export class D1CaseRepository implements CaseRepository {
           parsedInput.problem,
           parsedInput.desiredOutcome,
           parsedInput.priorAttempts,
+          parsedInput.aiToolsUsed,
+          parsedInput.referralSource,
           JSON.stringify(parsedInput.sanitizedLinks),
           null,
         ),
@@ -438,8 +441,9 @@ export class D1CaseRepository implements CaseRepository {
         .prepare(
           `INSERT INTO intakes (
             case_id, workshop_category, problem, desired_outcome,
-            prior_attempts, sanitized_links_json, redacted_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            prior_attempts, ai_tools_used, referral_source,
+            sanitized_links_json, redacted_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .bind(
           id,
@@ -447,6 +451,8 @@ export class D1CaseRepository implements CaseRepository {
           parsedInput.problem,
           parsedInput.desiredOutcome,
           parsedInput.priorAttempts,
+          parsedInput.aiToolsUsed,
+          parsedInput.referralSource,
           JSON.stringify(parsedInput.sanitizedLinks),
           null,
         ),

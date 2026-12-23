@@ -24,19 +24,31 @@ export const CaseStatus = z.enum([
 export type CaseStatus = z.infer<typeof CaseStatus>;
 
 export const WorkshopCategory = z.enum([
-  "github_codebase_review",
-  "ai_business_operations",
-  "home_personal_automation",
+  "finish_ai_built_app",
+  "dashboard_or_report",
+  "operations_portal_or_erp",
+  "automation_or_integration",
   "not_sure_other",
 ]);
 export type WorkshopCategory = z.infer<typeof WorkshopCategory>;
 
 export const WORKSHOP_CATEGORY_LABELS: Record<WorkshopCategory, string> = {
-  github_codebase_review: "GitHub / Codebase Review",
-  ai_business_operations: "AI Business Operations",
-  home_personal_automation: "Home + Personal Automation",
+  finish_ai_built_app: "Finish an app built with AI",
+  dashboard_or_report: "Dashboard or report over existing data",
+  operations_portal_or_erp: "Operations portal, ERP or business process",
+  automation_or_integration: "Automation or connection between systems",
   not_sure_other: "Not sure / Other",
 };
+
+export const ReferralSource = z.enum([
+  "upwork",
+  "site_article",
+  "reddit",
+  "direct_email",
+  "search",
+  "other",
+]);
+export type ReferralSource = z.infer<typeof ReferralSource>;
 
 export const normalizeWorkshopCategory = (value: unknown): WorkshopCategory => {
   const parsed = WorkshopCategory.safeParse(value);
@@ -63,6 +75,8 @@ export const IntakeInput = z.preprocess(
     problem: z.string().trim().min(40).max(6000),
     desiredOutcome: z.string().trim().min(20).max(3000),
     priorAttempts: z.string().trim().max(3000).default(""),
+    aiToolsUsed: z.string().trim().max(300).default(""),
+    referralSource: ReferralSource.default("other"),
     sanitizedLinks: z.array(z.string().url()).max(5),
     path: z.enum(["normal", "priority"]),
     termsAccepted: z.literal(true),

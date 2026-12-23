@@ -13,6 +13,9 @@ import migration0003 from "../migrations/0003_payment_workflow_idempotency.sql?r
 import migration0004 from "../migrations/0004_automation_state.sql?raw";
 import migration0005 from "../migrations/0005_booking_retention.sql?raw";
 import migration0006 from "../migrations/0006_launch_review_and_quotes.sql?raw";
+import migration0007 from "../migrations/0007_agent_jobs.sql?raw";
+import migration0008 from "../migrations/0008_workshop_category.sql?raw";
+import migration0009 from "../migrations/0009_offer_reopen.sql?raw";
 import {
   createGoogleCalendarAdapter,
   type CalendarAdapter,
@@ -283,6 +286,9 @@ const loadMigrations = async (): Promise<D1Migration[]> =>
     migration("0004_automation_state.sql", migration0004),
     migration("0005_booking_retention.sql", migration0005),
     migration("0006_launch_review_and_quotes.sql", migration0006),
+    migration("0007_agent_jobs.sql", migration0007),
+    migration("0008_workshop_category.sql", migration0008),
+    migration("0009_offer_reopen.sql", migration0009),
   ];
 
 const migration = (name: string, text: string): D1Migration => ({
@@ -327,6 +333,7 @@ const splitSql = (text: string): string[] => {
 const resetMigrations = async (): Promise<void> => {
   for (const table of [
     "test_d1_migrations",
+    "agent_jobs",
     "calendar_events",
     "slot_holds",
     "session_quotes",

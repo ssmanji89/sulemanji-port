@@ -24,7 +24,7 @@ OFFER = """<!doctype html><html><head><title>Finish the app</title></head><body>
 REDIRECT = """<!doctype html><html><head><meta http-equiv="refresh" content="0; url=/work-with-me/">
 <meta name="robots" content="noindex,follow"></head><body><a href="/work-with-me/">Work with me</a></body></html>"""
 
-SERVICE_PAGE = """<!doctype html><html><head><meta name="robots" content="noindex,follow"></head><body>servicing</body></html>"""
+SERVICE_PAGE = """<!doctype html><html><head><meta name="robots" content="noindex,follow"></head><body>servicing<script src="/assets/js/work-with-me-quote.js"></script></body></html>"""
 
 
 class OfferSiteChecks(unittest.TestCase):
@@ -68,6 +68,16 @@ class OfferSiteChecks(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(SERVICE_PAGE, encoding="utf-8")
         self.assertEqual(self.module.check_offer_site(self.site), [])
+
+    def test_fails_when_the_quote_page_lost_its_servicing_script(self):
+        self.write("/work-with-me/", OFFER)
+        for route in ("/work-with-me/personal/", "/work-with-me/priority/"):
+            self.write(route, REDIRECT)
+        for route in ("/work-with-me/thanks/", "/work-with-me/terms/"):
+            self.write(route, SERVICE_PAGE)
+        self.write("/work-with-me/quote/", "<!doctype html><html><body>quote</body></html>")
+        failures = self.module.check_offer_site(self.site)
+        self.assertIn("work-with-me/quote: existing paid-case servicing script is missing", failures)
 
 
 if __name__ == "__main__":

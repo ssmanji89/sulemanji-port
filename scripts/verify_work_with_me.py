@@ -32,6 +32,8 @@ class Page(HTMLParser):
                 self.meta_refresh.append(attrs.get("content", ""))
             if attrs.get("name", "").lower() == "robots":
                 self.robots.append(attrs.get("content", ""))
+        elif tag == "a":
+            self.links.append(attrs.get("href"))
 
 
 def load(site_dir, route):
@@ -75,11 +77,17 @@ def check_offer_site(site_dir: Path):
             failures.append(f"{route}: reviewed redirect to /work-with-me/ is missing")
         if not any("noindex" in value for value in page.robots):
             failures.append(f"{route}: noindex control is missing")
+        if not any("/work-with-me/" in (href or "") for href in page.links):
+            failures.append(f"{route}: visible link to /work-with-me/ is missing")
 
     for route in SERVICING_ROUTES:
         page = load(site_dir, route)
         if page is None:
             failures.append(f"{route}: obligation servicing route is missing")
+
+    quote = load(site_dir, "work-with-me/quote")
+    if quote is not None and not any("work-with-me-quote.js" in src for src in quote.scripts):
+        failures.append("work-with-me/quote: existing paid-case servicing script is missing")
 
     sitemap = site_dir / "sitemap.xml"
     if sitemap.exists():

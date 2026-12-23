@@ -9,7 +9,7 @@ permalink: /privacy
 
 Version: 2026-12-23
 
-This notice covers the public portfolio site and the Work With Me intake. New Work With Me intake is available at /work-with-me/ and collects the fields shown on that form: name, email, what the business does, what a finished result should let you do, what you have tried so far, which AI tools were used, a link to the product and how the visitor heard about the offer.
+This notice covers the public portfolio site and the Work With Me intake. New Work With Me intake is available at /work-with-me/ and collects the fields shown on that form: name, email, what the business does, what a finished result should let you do, what you have tried so far, which AI tools were used, a link to the product and how the visitor heard about the offer. The intake also records the category you chose, your IP address, your browser's user agent and the time of submission, as evidence that the terms were accepted.
 
 ## Work With Me data
 

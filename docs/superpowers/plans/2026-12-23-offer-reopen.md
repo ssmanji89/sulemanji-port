@@ -25,12 +25,9 @@
 - No live change (Worker deploy, remote migration, `PUBLIC_OFFER_MODE`, DNS, Stripe) happens without Suleman's explicit go-ahead for that release. Tasks 1 to 7 are local only.
 - Historical paid cases keep their servicing routes: `/work-with-me/quote`, `/work-with-me/thanks` and `/work-with-me/terms` stay reachable.
 
-### Live state observed on 2026-12-23 (read-only probes, no record created)
+### Live state
 
-- `POST https://api.sulemanji.com/v1/intakes` without an `Origin` header returns 403; with `Origin: https://www.sulemanji.com` and an empty body it returns `{"error":"invalid_intake"}` (422), not the 410 `offer_retired` the repository returns. The deployed Worker therefore predates the November retirement code, and its intake is open at the API today.
-- `GET https://api.sulemanji.com/v1/readiness` returns `{"mode":"live","ready":true,"missing":[]}`.
-- The site is served through Cloudflare (`server: cloudflare`).
-- Consequence for the release (Task 8): the current repository Worker code must be deployed for the retirement switches, the new fields and the cap to exist in production. Remote migration state is unknown until read.
+The version of the Worker that is deployed, and which database migrations are applied in production, are not known from the repository. Task 9 Step 1 reads both before anything is changed. Until the Worker from this branch is deployed, the site and the deployed Worker are out of step, so the Worker is deployed before the site is merged (see Task 9).
 
 ---
 

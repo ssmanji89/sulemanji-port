@@ -107,8 +107,6 @@ describe("Google Calendar adapter", () => {
     expect(windows.map((window) => window.startsAt)).toEqual([
       "2026-12-22T02:00:00.000Z", // Monday 20:00
       "2026-12-22T03:00:00.000Z", // Monday 21:00
-      "2026-12-22T04:00:00.000Z", // Monday 22:00
-      "2026-12-22T05:00:00.000Z", // Monday 23:00
     ]);
   });
 });
@@ -179,8 +177,8 @@ describe("private quote routes", () => {
         method: "POST",
         headers: { "content-type": "application/json", origin: SITE_ORIGIN },
         body: JSON.stringify({
-          startsAt: "2026-07-14T15:00:00.000Z",
-          endsAt: "2026-07-14T16:30:00.000Z",
+          startsAt: "2026-07-15T01:00:00.000Z", // Tuesday 20:00 in Central time (UTC-5).
+          endsAt: "2026-07-15T02:30:00.000Z",
         }),
       }),
       testEnv,
@@ -250,6 +248,31 @@ describe("private quote routes", () => {
     expect(response.status).toBe(409);
     await expect(response.json()).resolves.toEqual({ error: "slot_unavailable" });
     expect(stripe.balanceRequests).toHaveLength(0);
+  });
+
+  it("rejects holds outside the call windows before any hold is created", async () => {
+    const { caseId, quote } = await createQuote();
+
+    const response = await app.fetch(
+      new Request(`${API_ORIGIN}/v1/quotes/${quote.publicToken}/holds`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify({
+          startsAt: "2026-12-23T20:00:00.000Z", // Wednesday 14:00 in Central time.
+          endsAt: "2026-12-23T21:30:00.000Z",
+        }),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({ error: "slot_unavailable" });
+    const holds = await testEnv.DB.prepare(
+      "SELECT COUNT(*) AS count FROM slot_holds",
+    ).first<{ count: number }>();
+    expect(holds?.count).toBe(0);
+    expect(stripe.balanceRequests).toHaveLength(0);
+    await expect(caseStatus(caseId)).resolves.toBe("priority_scheduling");
   });
 
   const createQuote = async (): Promise<{

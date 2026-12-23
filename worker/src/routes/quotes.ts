@@ -86,6 +86,13 @@ export const createQuoteRoutes = (
       return c.json({ error: "quote_unavailable" }, 404);
     }
 
+    if (
+      Number.isNaN(new Date(body.startsAt).getTime()) ||
+      Number.isNaN(new Date(body.endsAt).getTime())
+    ) {
+      return c.json({ error: "invalid_hold" }, 400);
+    }
+
     if (!isWithinCallWindow(new Date(body.startsAt))) {
       return c.json({ error: "slot_unavailable" }, 409);
     }

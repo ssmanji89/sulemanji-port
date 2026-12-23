@@ -164,8 +164,8 @@ describe("private quote routes", () => {
       },
       windows: [
         {
-          startsAt: "2026-07-14T15:00:00.000Z",
-          endsAt: "2026-07-14T16:30:00.000Z",
+          startsAt: "2026-07-15T01:00:00.000Z", // Tuesday 20:00 in Central time (UTC-5).
+          endsAt: "2026-07-15T02:30:00.000Z", // Tuesday 21:30.
         },
       ],
     });
@@ -219,8 +219,8 @@ describe("private quote routes", () => {
         method: "POST",
         headers: { "content-type": "application/json", origin: SITE_ORIGIN },
         body: JSON.stringify({
-          startsAt: "2026-07-14T15:00:00.000Z",
-          endsAt: "2026-07-14T16:30:00.000Z",
+          startsAt: "2026-07-15T01:00:00.000Z",
+          endsAt: "2026-07-15T02:30:00.000Z",
         }),
       }),
       testEnv,
@@ -241,8 +241,8 @@ describe("private quote routes", () => {
         method: "POST",
         headers: { "content-type": "application/json", origin: SITE_ORIGIN },
         body: JSON.stringify({
-          startsAt: "2026-07-14T15:00:00.000Z",
-          endsAt: "2026-07-14T16:30:00.000Z",
+          startsAt: "2026-07-15T01:00:00.000Z", // Tuesday 20:00 in Central time (UTC-5).
+          endsAt: "2026-07-15T02:30:00.000Z",
         }),
       }),
       testEnv,
@@ -250,6 +250,11 @@ describe("private quote routes", () => {
 
     expect(response.status).toBe(409);
     await expect(response.json()).resolves.toEqual({ error: "slot_unavailable" });
+    expect(calendar.freeCalls).toBe(1);
+    const holds = await testEnv.DB.prepare(
+      "SELECT COUNT(*) AS count FROM slot_holds",
+    ).first<{ count: number }>();
+    expect(holds?.count).toBe(0);
     expect(stripe.balanceRequests).toHaveLength(0);
   });
 
@@ -270,6 +275,81 @@ describe("private quote routes", () => {
 
     expect(response.status).toBe(409);
     await expect(response.json()).resolves.toEqual({ error: "slot_unavailable" });
+    const holds = await testEnv.DB.prepare(
+      "SELECT COUNT(*) AS count FROM slot_holds",
+    ).first<{ count: number }>();
+    expect(holds?.count).toBe(0);
+    expect(calendar.freeCalls).toBe(0);
+    expect(stripe.balanceRequests).toHaveLength(0);
+    await expect(caseStatus(caseId)).resolves.toBe("priority_scheduling");
+  });
+
+  it("rejects an early Saturday hold before any hold is created", async () => {
+    const { caseId, quote } = await createQuote();
+
+    const response = await app.fetch(
+      new Request(`${API_ORIGIN}/v1/quotes/${quote.publicToken}/holds`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify({
+          startsAt: "2026-12-26T07:00:00.000Z", // Saturday 01:00 in Central time.
+          endsAt: "2026-12-26T08:30:00.000Z",
+        }),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({ error: "slot_unavailable" });
+    const holds = await testEnv.DB.prepare(
+      "SELECT COUNT(*) AS count FROM slot_holds",
+    ).first<{ count: number }>();
+    expect(holds?.count).toBe(0);
+    expect(calendar.freeCalls).toBe(0);
+    expect(stripe.balanceRequests).toHaveLength(0);
+    await expect(caseStatus(caseId)).resolves.toBe("priority_scheduling");
+  });
+
+  it("rejects a hold whose start time is not a date", async () => {
+    const { caseId, quote } = await createQuote();
+
+    const response = await app.fetch(
+      new Request(`${API_ORIGIN}/v1/quotes/${quote.publicToken}/holds`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify({
+          startsAt: "not-a-date",
+          endsAt: "2026-07-15T02:30:00.000Z",
+        }),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({ error: "invalid_hold" });
+    expect(calendar.freeCalls).toBe(0);
+    expect(stripe.balanceRequests).toHaveLength(0);
+    await expect(caseStatus(caseId)).resolves.toBe("priority_scheduling");
+  });
+
+  it("rejects a hold whose end time is not a date", async () => {
+    const { caseId, quote } = await createQuote();
+
+    const response = await app.fetch(
+      new Request(`${API_ORIGIN}/v1/quotes/${quote.publicToken}/holds`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify({
+          startsAt: "2026-07-15T01:00:00.000Z", // Tuesday 20:00 in Central time (UTC-5).
+          endsAt: "not-a-date",
+        }),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({ error: "invalid_hold" });
+    expect(calendar.freeCalls).toBe(0);
     const holds = await testEnv.DB.prepare(
       "SELECT COUNT(*) AS count FROM slot_holds",
     ).first<{ count: number }>();
@@ -299,17 +379,19 @@ describe("private quote routes", () => {
 
 class FakeCalendarAdapter implements CalendarAdapter {
   free = true;
+  freeCalls = 0;
 
   async listAvailability(): Promise<Array<{ startsAt: string; endsAt: string }>> {
     return [
       {
-        startsAt: "2026-07-14T15:00:00.000Z",
-        endsAt: "2026-07-14T16:30:00.000Z",
+        startsAt: "2026-07-15T01:00:00.000Z",
+        endsAt: "2026-07-15T02:30:00.000Z",
       },
     ];
   }
 
   async isFree(): Promise<boolean> {
+    this.freeCalls += 1;
     return this.free;
   }
 

@@ -35,4 +35,11 @@ describe("isWithinCallWindow", () => {
     expect(isWithinCallWindow(new Date("2026-07-08T01:00:00Z"))).toBe(true);
     expect(CALL_TIME_ZONE).toBe("America/Chicago");
   });
+
+  it("rejects weekend starts before 09:00 and at 22:00 or later", () => {
+    // 2026-12-26T14:59:00Z is Saturday 08:59 in Central time.
+    expect(isWithinCallWindow(new Date("2026-12-26T14:59:00Z"))).toBe(false);
+    // 2026-12-27T04:00:00Z is Saturday 22:00 in Central time.
+    expect(isWithinCallWindow(new Date("2026-12-27T04:00:00Z"))).toBe(false);
+  });
 });

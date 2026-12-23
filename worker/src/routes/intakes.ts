@@ -8,8 +8,14 @@ import {
 import type { Env } from "../env";
 import { D1CaseRepository } from "../repositories/cases";
 import { verifyTurnstile } from "../security/turnstile";
+import type { GmailClient } from "../integrations/gmail";
+import { intakeAcknowledgement } from "../domain/intake-ack";
 
-export const createIntakeRoutes = () => {
+export interface IntakeRouteDependencies {
+  gmailForEnv?: (env: Env) => GmailClient | null;
+}
+
+export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) => {
   const app = new Hono<{ Bindings: Env }>();
 
   app.post("/intakes", async (c) => {
@@ -77,6 +83,25 @@ export const createIntakeRoutes = () => {
     );
     const cap = Number(c.env.FREE_REVIEW_WEEKLY_CAP) || FREE_REVIEW_WEEKLY_CAP_DEFAULT;
     const placement = reviewPlacement(reviewedThisWeek, cap, new Date());
+
+    const gmail = dependencies.gmailForEnv?.(c.env);
+    if (gmail) {
+      try {
+        const thread = await gmail.createDiscoveryThread(
+          intakeAcknowledgement({
+            caseId: created.id,
+            to: parsed.data.email,
+            name: parsed.data.name,
+            reviewPosition: placement.reviewPosition,
+            reviewWeekOf: placement.reviewWeekOf,
+            waitlisted: placement.waitlisted,
+          }),
+        );
+        await gmail.applyCaseLabels(thread.messageId);
+      } catch (error) {
+        console.error("intake_acknowledgement_draft_failed", error);
+      }
+    }
 
     return c.json(
       {

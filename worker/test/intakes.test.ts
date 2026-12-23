@@ -5,6 +5,7 @@ import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Env } from "../src/env";
 import { createIntakeRoutes } from "../src/routes/intakes";
+import type { DiscoveryMessageRequest } from "../src/integrations/gmail";
 
 const SITE_ORIGIN = "https://www.sulemanji.com";
 const testEnv = env as unknown as Env;
@@ -29,7 +30,21 @@ const valid = {
 };
 
 describe("intake routes", () => {
+  const draftRequests: DiscoveryMessageRequest[] = [];
+  const labelCalls: string[] = [];
+  const fakeGmail = {
+    createDiscoveryThread: async (request: DiscoveryMessageRequest) => {
+      draftRequests.push(request);
+      return { draftId: "draft-1", messageId: "message-1", threadId: "thread-1" };
+    },
+    applyCaseLabels: async (messageId: string) => {
+      labelCalls.push(messageId);
+    },
+  };
+
   beforeEach(async () => {
+    draftRequests.length = 0;
+    labelCalls.length = 0;
     Object.assign(testEnv, {
       TURNSTILE_TEST_BYPASS: "test-pass",
       PUBLIC_OFFER_MODE: "active",
@@ -359,6 +374,60 @@ describe("intake routes", () => {
     };
 
     expect(eleventh.reviewPosition).toBe(11);
+  });
+
+  it("prepares an acknowledgement draft for the owner and labels its thread", async () => {
+    const app = new Hono<{ Bindings: Env }>();
+    app.route(
+      "/v1",
+      createIntakeRoutes({ gmailForEnv: () => fakeGmail as never }),
+    );
+    const response = await app.fetch(
+      new Request("https://api.example/v1/intakes", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify(valid),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(201);
+    expect(draftRequests).toHaveLength(1);
+    const draft = draftRequests[0];
+    if (!draft) throw new Error("no acknowledgement draft was prepared");
+    expect(draft.to).toBe("ada@example.com");
+    expect(draft.subject).toBe(
+      "Your submission to Suleman Manji: review slot 1",
+    );
+    expect(draft.bodyText).toContain("week of 20");
+    expect(draft.bodyText).not.toContain("$");
+    expect(labelCalls).toEqual(["message-1"]);
+  });
+
+  it("still accepts the intake when the draft cannot be created", async () => {
+    const app = new Hono<{ Bindings: Env }>();
+    app.route(
+      "/v1",
+      createIntakeRoutes({
+        gmailForEnv: () =>
+          ({
+            createDiscoveryThread: async () => {
+              throw new Error("gmail unavailable");
+            },
+          }) as never,
+      }),
+    );
+    const response = await app.fetch(
+      new Request("https://api.example/v1/intakes", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify(valid),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(201);
+    expect(await caseCount()).toBe(1);
   });
 });
 

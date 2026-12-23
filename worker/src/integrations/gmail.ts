@@ -31,7 +31,7 @@ export const createGmailClient = (
   gmailFetch: GmailFetch = fetch,
 ) => new GmailClient(config, gmailFetch);
 
-class GmailClient {
+export class GmailClient {
   private accessToken: string | null = null;
   private expiresAt = 0;
 

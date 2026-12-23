@@ -1,11 +1,11 @@
 ---
 layout: default
 title: Contact
-description: Contact Viyu Network Solutions for business needs, or use the public email and profile links for personal correspondence and professional opportunities.
+description: Contact Viyu Network Solutions for managed IT and infrastructure, Suleman's own practice to finish an app built with AI, or the public links for personal correspondence.
 permalink: /contact/
 hero_eyebrow: Contact
 hero_title: "The right conversation starts in the right place."
-hero_lede: "Business inquiries go directly to Viyu Network Solutions. Personal correspondence and professional opportunities can use the public links below."
+hero_lede: "Business inquiries for managed IT and infrastructure go directly to Viyu Network Solutions. To finish an app built with AI tools, use Suleman's own practice. Personal correspondence can use the public links below."
 ---
 
 <section class="contact-options" aria-label="Contact options">

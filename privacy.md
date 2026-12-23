@@ -7,13 +7,13 @@ permalink: /privacy
 
 # Privacy Notice
 
-Version: 2026-11-25
+Version: 2026-12-23
 
-This notice covers the public portfolio site and continuing service or retention obligations for cases submitted through Work With Me before new submissions were closed. New Work With Me intake is available at /work-with-me/ and collects the fields shown on that form: name, email, what the business does, which AI tools were used, a link to the product and how the visitor heard about the offer.
+This notice covers the public portfolio site and the Work With Me intake. New Work With Me intake is available at /work-with-me/ and collects the fields shown on that form: name, email, what the business does, which AI tools were used, a link to the product and how the visitor heard about the offer.
 
 ## Previously submitted Work With Me data
 
-For cases submitted before intake closed, AI participates in discovery and blueprint generation, and Suleman may review any thread.
+For cases submitted through the intake, AI participates in discovery and blueprint generation, and Suleman may review any thread.
 
 Customers must not submit secrets, credentials, attachments, regulated records, sensitive third-party data, or material they lack authority to share.
 

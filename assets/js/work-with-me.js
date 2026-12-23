@@ -59,7 +59,7 @@
           });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || "submission_failed");
-          window.location.assign(`/work-with-me/thanks?case=${encodeURIComponent(result.caseToken)}&slot=${encodeURIComponent(result.reviewPosition)}&week=${encodeURIComponent(result.reviewWeekOf)}`);
+          window.location.assign("/work-with-me/thanks");
         } catch (_) { status.textContent = "Submission failed. Your text remains here; try again or email ssmanji89@gmail.com."; }
         finally { submit.disabled = false; }
       });

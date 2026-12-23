@@ -1,3 +1,5 @@
+import { isWithinCallWindow } from "../domain/call-windows";
+
 export type CalendarFetch = typeof fetch;
 
 export interface CalendarConfig {
@@ -70,7 +72,7 @@ class GoogleCalendarAdapter implements CalendarAdapter {
     while (cursor.getTime() + durationMs <= end.getTime() && windows.length < 12) {
       const startsAt = cursor.toISOString();
       const endsAt = new Date(cursor.getTime() + durationMs).toISOString();
-      if (!overlapsBusy(startsAt, endsAt, busy)) {
+      if (isWithinCallWindow(cursor) && !overlapsBusy(startsAt, endsAt, busy)) {
         windows.push({ startsAt, endsAt });
       }
       cursor.setUTCHours(cursor.getUTCHours() + 1);

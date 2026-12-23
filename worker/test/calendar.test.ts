@@ -83,6 +83,34 @@ describe("Google Calendar adapter", () => {
     expect(freeBusyRequest).toBeDefined();
     expect(freeBusyRequest?.init?.body).not.toContain("summary");
   });
+
+  it("offers only evening and weekend start times", async () => {
+    const fakeFetch = (async (url: URL | RequestInfo, init?: RequestInit) => {
+      if (String(url) === "https://oauth2.googleapis.com/token") {
+        return Response.json({ access_token: "access_token", expires_in: 3600 });
+      }
+      return Response.json({ calendars: { primary: { busy: [] } } });
+    }) as typeof fetch;
+
+    const calendar = createGoogleCalendarAdapter(
+      { clientId: "client", clientSecret: "secret", refreshToken: "refresh" },
+      fakeFetch,
+    );
+
+    const windows = await calendar.listAvailability({
+      calendarId: "primary",
+      durationMinutes: 60,
+      from: "2026-12-21T06:00:00.000Z", // Monday 00:00 in Central time.
+      to: "2026-12-22T06:00:00.000Z", // Tuesday 00:00 in Central time.
+    });
+
+    expect(windows.map((window) => window.startsAt)).toEqual([
+      "2026-12-22T02:00:00.000Z", // Monday 20:00
+      "2026-12-22T03:00:00.000Z", // Monday 21:00
+      "2026-12-22T04:00:00.000Z", // Monday 22:00
+      "2026-12-22T05:00:00.000Z", // Monday 23:00
+    ]);
+  });
 });
 
 describe("private quote routes", () => {

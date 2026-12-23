@@ -58,7 +58,7 @@ export const createQuoteRoutes = (
       calendarId: c.env.GOOGLE_CALENDAR_ID,
       durationMinutes: quote.durationMinutes,
       from: now.toISOString(),
-      to: new Date(now.getTime() + 14 * 86_400_000).toISOString(),
+      to: new Date(now.getTime() + 21 * 86_400_000).toISOString(),
     });
 
     return c.json({

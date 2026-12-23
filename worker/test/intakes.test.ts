@@ -343,37 +343,66 @@ describe("intake routes", () => {
   });
 
   it("keeps a submission above the weekly cap and names the following week", async () => {
+    const previous = testEnv.FREE_REVIEW_WEEKLY_CAP;
     Object.assign(testEnv, { FREE_REVIEW_WEEKLY_CAP: "2" });
 
-    const first = (await (await postIntake(valid)).json()) as {
-      reviewPosition: number;
-      reviewWeekOf: string;
-    };
-    await postIntake(valid);
-    const thirdResponse = await postIntake(valid);
-    const third = (await thirdResponse.json()) as {
-      reviewPosition: number;
-      reviewWeekOf: string;
-    };
+    try {
+      const first = (await (await postIntake(valid)).json()) as {
+        reviewPosition: number;
+        reviewWeekOf: string;
+      };
+      await postIntake(valid);
+      const thirdResponse = await postIntake(valid);
+      const third = (await thirdResponse.json()) as {
+        reviewPosition: number;
+        reviewWeekOf: string;
+      };
 
-    expect(thirdResponse.status).toBe(201);
-    expect(first.reviewPosition).toBe(1);
-    expect(third.reviewPosition).toBe(3);
-    expect(third.reviewWeekOf).not.toBe(first.reviewWeekOf);
-    expect(await caseCount()).toBe(3);
+      expect(thirdResponse.status).toBe(201);
+      expect(first.reviewPosition).toBe(1);
+      expect(third.reviewPosition).toBe(3);
+      expect(third.reviewWeekOf).not.toBe(first.reviewWeekOf);
+      expect(await caseCount()).toBe(3);
+    } finally {
+      testEnv.FREE_REVIEW_WEEKLY_CAP = previous;
+    }
   });
 
   it("restores the default cap of ten when the variable is blank", async () => {
+    const previous = testEnv.FREE_REVIEW_WEEKLY_CAP;
     Object.assign(testEnv, { FREE_REVIEW_WEEKLY_CAP: "" });
 
-    for (let i = 0; i < 10; i += 1) {
-      expect((await postIntake(valid)).status).toBe(201);
-    }
-    const eleventh = (await (await postIntake(valid)).json()) as {
-      reviewPosition: number;
-    };
+    try {
+      const firstResponse = await postIntake(valid);
+      const first = (await firstResponse.json()) as { reviewWeekOf: string };
+      for (let i = 1; i < 10; i += 1) {
+        expect((await postIntake(valid)).status).toBe(201);
+      }
+      const eleventh = (await (await postIntake(valid)).json()) as {
+        reviewPosition: number;
+        reviewWeekOf: string;
+      };
 
-    expect(eleventh.reviewPosition).toBe(11);
+      expect(firstResponse.status).toBe(201);
+      expect(eleventh.reviewPosition).toBe(11);
+      expect(eleventh.reviewWeekOf).not.toBe(first.reviewWeekOf);
+    } finally {
+      testEnv.FREE_REVIEW_WEEKLY_CAP = previous;
+    }
+  });
+
+  it("falls back to ten when the cap variable is malformed", async () => {
+    const previous = testEnv.FREE_REVIEW_WEEKLY_CAP;
+    testEnv.FREE_REVIEW_WEEKLY_CAP = "2.5";
+    try {
+      for (let i = 0; i < 10; i += 1) {
+        expect((await postIntake(valid)).status).toBe(201);
+      }
+      const eleventh = (await (await postIntake(valid)).json()) as { reviewPosition: number };
+      expect(eleventh.reviewPosition).toBe(11);
+    } finally {
+      testEnv.FREE_REVIEW_WEEKLY_CAP = previous;
+    }
   });
 
   it("prepares an acknowledgement draft for the owner and labels its thread", async () => {

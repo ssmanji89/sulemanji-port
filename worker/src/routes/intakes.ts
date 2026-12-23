@@ -78,11 +78,13 @@ export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) =
       parsed.data.path === "priority" ? "priority_checkout_pending" : "case_queued",
     );
 
+    const now = new Date();
     const reviewedThisWeek = await repository.countCasesCreatedSince(
-      weekStartCentral(new Date()).toISOString(),
+      weekStartCentral(now).toISOString(),
     );
-    const cap = Number(c.env.FREE_REVIEW_WEEKLY_CAP) || FREE_REVIEW_WEEKLY_CAP_DEFAULT;
-    const placement = reviewPlacement(reviewedThisWeek, cap, new Date());
+    const cap =
+      positiveInteger(c.env.FREE_REVIEW_WEEKLY_CAP) ?? FREE_REVIEW_WEEKLY_CAP_DEFAULT;
+    const placement = reviewPlacement(reviewedThisWeek, cap, now);
 
     const gmail = dependencies.gmailForEnv?.(c.env);
     if (gmail) {
@@ -186,3 +188,11 @@ const attachmentLikePath =
 
 const credentialLikeText =
   /\b(?:api[_ -]?key|bearer\s+[a-z0-9._-]+|pass(?:word|wd)?|private[_ -]?key|secret|token)\b/i;
+
+const positiveInteger = (value: string | undefined): number | null => {
+  if (!value || !/^\d+$/.test(value.trim())) {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+};

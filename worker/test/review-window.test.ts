@@ -65,6 +65,13 @@ describe("reviewPlacement", () => {
     });
   });
 
+  it("names the Monday after a week in which the clocks fall back", () => {
+    // The week of 2026-10-26 ends with the clock change on 2026-11-01.
+    expect(reviewPlacement(11, 10, new Date("2026-10-29T15:00:00Z")).reviewWeekOf).toBe(
+      "2026-11-02",
+    );
+  });
+
   it("defaults the cap to ten", () => {
     expect(FREE_REVIEW_WEEKLY_CAP_DEFAULT).toBe(10);
     expect(addDays(new Date("2026-12-21T06:00:00Z"), 7).toISOString()).toBe(

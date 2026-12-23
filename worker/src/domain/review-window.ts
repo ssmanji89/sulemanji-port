@@ -70,6 +70,25 @@ export const isoDateCentral = (at: Date): string => {
 export const addDays = (at: Date, days: number): Date =>
   new Date(at.getTime() + days * 86_400_000);
 
+/**
+ * The Monday after the week that begins at `weekStart`. Built from the wall
+ * date, not by adding hours, so the week clocks fall back still ends on a Monday.
+ */
+export const nextWeekStartCentral = (weekStart: Date): Date => {
+  const parts = zonedParts(weekStart);
+  const wallClockAsUtc = Date.UTC(parts.year, parts.month - 1, parts.day + 7);
+  const observed = zonedParts(new Date(wallClockAsUtc));
+  const observedAsUtc = Date.UTC(
+    observed.year,
+    observed.month - 1,
+    observed.day,
+    observed.hour,
+    observed.minute,
+    observed.second,
+  );
+  return new Date(wallClockAsUtc - (observedAsUtc - wallClockAsUtc));
+};
+
 export interface ReviewPlacement {
   reviewPosition: number;
   reviewWeekOf: string;
@@ -88,7 +107,9 @@ export const reviewPlacement = (
   const waitlisted = countThisWeek > cap;
   return {
     reviewPosition: countThisWeek,
-    reviewWeekOf: isoDateCentral(waitlisted ? addDays(weekStart, 7) : weekStart),
+    reviewWeekOf: isoDateCentral(
+      waitlisted ? nextWeekStartCentral(weekStart) : weekStart,
+    ),
     waitlisted,
   };
 };

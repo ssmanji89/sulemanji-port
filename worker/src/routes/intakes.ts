@@ -59,6 +59,14 @@ export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) =
       return c.json({ error: "invalid_intake" }, 422);
     }
 
+    // The nightly check presents TURNSTILE_TEST_BYPASS as its token. Such a
+    // submission is a machine probe, not a visitor: it gets no acknowledgement
+    // draft and no consent record, so it can be removed again afterwards.
+    const isAutomatedCheck = Boolean(
+      c.env.TURNSTILE_TEST_BYPASS &&
+        parsed.data.turnstileToken === c.env.TURNSTILE_TEST_BYPASS,
+    );
+
     const ip = c.req.header("CF-Connecting-IP");
     const turnstileOk = await verifyTurnstile(
       c.env,
@@ -84,9 +92,13 @@ export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) =
       },
       next,
       "case_queued",
+      { automatedCheck: isAutomatedCheck },
     );
 
     const now = new Date();
+    // The weekly count includes a test row until the nightly check deletes it,
+    // which it does straight after creating it. A test row can therefore hold a
+    // free review slot for a moment only, and never across a visitor's request.
     const reviewedThisWeek = await repository.countCasesCreatedSince(
       weekStartCentral(now).toISOString(),
     );
@@ -94,7 +106,7 @@ export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) =
       positiveInteger(c.env.FREE_REVIEW_WEEKLY_CAP) ?? FREE_REVIEW_WEEKLY_CAP_DEFAULT;
     const placement = reviewPlacement(reviewedThisWeek, cap, now);
 
-    const gmail = dependencies.gmailForEnv?.(c.env);
+    const gmail = isAutomatedCheck ? null : dependencies.gmailForEnv?.(c.env);
     if (gmail) {
       let messageId = "";
       try {
@@ -127,9 +139,25 @@ export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) =
         next,
         reviewPosition: placement.reviewPosition,
         reviewWeekOf: placement.reviewWeekOf,
+        ...(isAutomatedCheck ? { automatedCheck: true } : {}),
       },
       201,
     );
+  });
+
+  // Cleanup for the nightly check, which deletes the row it just created. The
+  // route answers 404 unless the request carries TURNSTILE_TEST_BYPASS in the
+  // header, so its existence is not revealed to anyone else.
+  app.delete("/intakes/:token", async (c) => {
+    const bypass = c.env.TURNSTILE_TEST_BYPASS;
+    if (!bypass || c.req.header("x-intake-check-token") !== bypass) {
+      return c.json({ error: "not_found" }, 404);
+    }
+
+    const repository = new D1CaseRepository(c.env.DB);
+    await repository.deleteByPublicToken(c.req.param("token"));
+
+    return c.body(null, 204);
   });
 
   app.get("/cases/:token", async (c) => {

@@ -45,7 +45,7 @@ Do not send passwords, keys, tokens or customer data. A link to the code is enou
   <label class="form-field">What does your business do, and what must work first? <textarea name="problem" required minlength="40" maxlength="6000"></textarea></label>
   <label class="form-field">What would a finished result let you do? <textarea name="desiredOutcome" required minlength="20" maxlength="3000"></textarea></label>
   <label class="form-field">Which AI tools did you start with? <textarea name="aiToolsUsed" maxlength="300"></textarea></label>
-  <label class="form-field">Link to what you built (repository or live address) <textarea name="sanitizedLinks" maxlength="2000" required></textarea></label>
+  <label class="form-field">Link to what you built (repository or live address) <textarea name="sanitizedLinks" class="form-link" maxlength="2000" required></textarea></label>
   <label class="form-field">What have you tried so far? <textarea name="priorAttempts" maxlength="3000"></textarea></label>
   <label class="form-field">How did you hear about this?
     <select name="referralSource">
@@ -59,7 +59,7 @@ Do not send passwords, keys, tokens or customer data. A link to the code is enou
     </select>
   </label>
   <input type="hidden" name="path" value="normal">
-  <label><input type="checkbox" name="termsAccepted" required> I accept the <a href="/work-with-me/terms">service terms</a> and <a href="/privacy">privacy notice</a>.</label>
+  <label><input type="checkbox" name="termsAccepted" required> <span>I accept the <a href="/work-with-me/terms">service terms</a> and <a href="/privacy">privacy notice</a>.</span></label>
   <input name="website" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
   <input name="turnstileToken" type="hidden">
   <div class="turnstile-field">

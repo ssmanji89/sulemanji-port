@@ -265,6 +265,19 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2.5em 0; }
   resize: vertical;
 }
 
+.intake-form textarea.form-link {
+  min-height: 60px;
+}
+
+.intake-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+}
+
 .intake-form input:focus-visible,
 .intake-form textarea:focus-visible,
 .priority-actions button:focus-visible {

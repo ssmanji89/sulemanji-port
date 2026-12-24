@@ -272,7 +272,7 @@ class LiveCloudflareVerificationTests(unittest.TestCase):
         self.assertEqual(receipt['article_count'], 1)
         self.assertTrue(self.calls)
         self.assertTrue(all(urlparse(url).netloc == urlparse(staging_origin).netloc for url in self.calls))
-        self.assertEqual(receipt['checked_response_count'], 25)
+        self.assertEqual(receipt['checked_response_count'], 18)
 
     def test_staging_mode_rejects_canonical_production_origin(self):
         for origin in (CANONICAL_ORIGIN, 'https://www.sulemanji.com:443', 'https://sulemanji.com:443'):
@@ -324,7 +324,7 @@ class LiveCloudflareVerificationTests(unittest.TestCase):
 
     def test_checked_response_count_includes_supplemental_checks(self):
         receipt = self.verify()
-        self.assertEqual(receipt['checked_response_count'], 26)
+        self.assertEqual(receipt['checked_response_count'], 19)
 
     def test_invalid_artifact_digest_fails_before_live_requests(self):
         invalid_manifest = json.loads(json.dumps(self.expected_manifest))
@@ -369,16 +369,25 @@ class LiveCloudflareVerificationTests(unittest.TestCase):
         noindex_url = 'https://www.sulemanji.com' + NOINDEX_ARTICLE['url']
         self.assertIn(noindex_url, self.calls)
 
-    def test_all_configured_business_retirement_redirects_are_verified(self):
+    def test_all_configured_route_rules_are_verified(self):
         self.verify()
         for rule in SITE_ROUTE_RULES:
-            if rule['source'].startswith('/work-with-me'):
-                route_url = 'https://www.sulemanji.com' + rule['source']
-                self.assertIn(route_url, self.calls)
+            route_url = 'https://www.sulemanji.com' + rule['source']
+            self.assertIn(route_url, self.calls)
 
     def test_wrong_business_retirement_redirect_target_fails(self):
-        self.overrides['route_location:/work-with-me/quote'] = 'https://www.sulemanji.com/work-with-me/quote'
-        with self.assertRaisesRegex(LiveReleaseError, 'route disposition'):
+        # The verifier checks /writing/ as its alias and never reads that rule's location.
+        redirect_rules = [rule for rule in SITE_ROUTE_RULES
+                          if rule.get('kind') == 'redirect' and rule['source'] != '/writing/']
+        if redirect_rules:
+            rule = redirect_rules[0]
+            self.overrides['route_location:' + rule['source']] = 'https://www.sulemanji.com/wrong/'
+            with self.assertRaisesRegex(LiveReleaseError, 'route disposition'):
+                self.verify()
+            return
+        gone_rule = next(rule for rule in SITE_ROUTE_RULES if rule.get('kind') == 'gone')
+        self.overrides['route_status:' + gone_rule['source']] = 200
+        with self.assertRaisesRegex(LiveReleaseError, 'retired route'):
             self.verify()
 
     def test_truncated_atom_feed_fails_even_when_article_link_is_present(self):

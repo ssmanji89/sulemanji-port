@@ -9,16 +9,8 @@ sitemap: false
 
 # Request received
 
-Your intake has been submitted.
+Your description and link were submitted.
 
-{% if site.priority_discovery_checkout_ready %}
-If you chose normal review, it enters the manual review queue. If you chose Priority Discovery, follow the priority link with your case token to request deposit checkout.
-{% else %}
-If you chose normal review, it enters the manual review queue. If you chose Priority Discovery, payment will not be available until the legal/tax review gate is complete.
-{% endif %}
+The review is free and runs in order, up to ten a week. You receive an email with your review slot and the week it falls in. If the work fits, that email gives you a price; nothing is charged before you agree to it.
 
-Do not send secrets, credentials, attachments, regulated records, or private third-party data in follow-up messages. Sanitized examples are preferred.
-
-<div class="cta-buttons">
-  <a href="/work-with-me" class="btn btn-outline">Back to Work With Me</a>
-</div>
+Do not send passwords, keys, attachments or customer data in reply. A link to the code is enough.

@@ -69,11 +69,12 @@ const redactEligibleCases = async (
           SET problem = ?,
             desired_outcome = ?,
             prior_attempts = ?,
+            ai_tools_used = ?,
             sanitized_links_json = ?,
             redacted_at = ?
           WHERE case_id = ? AND redacted_at IS NULL`,
         )
-        .bind("[redacted]", "[redacted]", "[redacted]", "[]", redactedAt, caseId),
+        .bind("[redacted]", "[redacted]", "[redacted]", "[redacted]", "[]", redactedAt, caseId),
       db
         .prepare(
           `UPDATE discovery_state

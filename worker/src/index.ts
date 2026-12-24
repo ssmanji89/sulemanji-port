@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { createGmailClient } from "./integrations/gmail";
 import type { Env } from "./env";
 import { createAdminRoutes } from "./routes/admin";
 import { createIntakeRoutes } from "./routes/intakes";
@@ -23,7 +24,30 @@ app.use(
   }),
 );
 
-app.route("/v1", createIntakeRoutes());
+const timedFetch = (
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): Promise<Response> =>
+  fetch(input, { ...init, signal: AbortSignal.timeout(5_000) });
+
+app.route(
+  "/v1",
+  createIntakeRoutes({
+    gmailForEnv: (env) =>
+      env.GMAIL_CLIENT_ID
+        ? createGmailClient(
+            {
+              clientId: env.GMAIL_CLIENT_ID,
+              clientSecret: env.GMAIL_CLIENT_SECRET,
+              refreshToken: env.GMAIL_REFRESH_TOKEN,
+              sender: env.GMAIL_SENDER,
+              labelId: env.GMAIL_CLINIC_LABEL,
+            },
+            timedFetch,
+          )
+        : null,
+  }),
+);
 app.route("/v1", createPaymentRoutes());
 app.route("/v1", createQuoteRoutes());
 app.route("/v1", createAdminRoutes());

@@ -1,10 +1,26 @@
 import { Hono } from "hono";
 import { IntakeInput, type CaseStatus } from "../domain/case";
+import {
+  FREE_REVIEW_WEEKLY_CAP_DEFAULT,
+  reviewPlacement,
+  weekStartCentral,
+} from "../domain/review-window";
 import type { Env } from "../env";
 import { D1CaseRepository } from "../repositories/cases";
 import { verifyTurnstile } from "../security/turnstile";
+import type { GmailClient } from "../integrations/gmail";
+import { intakeAcknowledgement } from "../domain/intake-ack";
 
-export const createIntakeRoutes = () => {
+export interface IntakeRouteDependencies {
+  gmailForEnv?: (
+    env: Env,
+  ) =>
+    | (Pick<GmailClient, "createDiscoveryThread"> &
+      Partial<Pick<GmailClient, "applyCaseLabels">>)
+    | null;
+}
+
+export const createIntakeRoutes = (dependencies: IntakeRouteDependencies = {}) => {
   const app = new Hono<{ Bindings: Env }>();
 
   app.post("/intakes", async (c) => {
@@ -39,6 +55,9 @@ export const createIntakeRoutes = () => {
     if (!parsed.success || hasUnsafeContent(parsed.data)) {
       return c.json({ error: "invalid_intake" }, 422);
     }
+    if (parsed.data.path === "priority") {
+      return c.json({ error: "invalid_intake" }, 422);
+    }
 
     const ip = c.req.header("CF-Connecting-IP");
     const turnstileOk = await verifyTurnstile(
@@ -64,10 +83,53 @@ export const createIntakeRoutes = () => {
         },
       },
       next,
-      parsed.data.path === "priority" ? "priority_checkout_pending" : "case_queued",
+      "case_queued",
     );
 
-    return c.json({ caseToken: created.publicToken, next }, 201);
+    const now = new Date();
+    const reviewedThisWeek = await repository.countCasesCreatedSince(
+      weekStartCentral(now).toISOString(),
+    );
+    const cap =
+      positiveInteger(c.env.FREE_REVIEW_WEEKLY_CAP) ?? FREE_REVIEW_WEEKLY_CAP_DEFAULT;
+    const placement = reviewPlacement(reviewedThisWeek, cap, now);
+
+    const gmail = dependencies.gmailForEnv?.(c.env);
+    if (gmail) {
+      let messageId = "";
+      try {
+        const thread = await gmail.createDiscoveryThread(
+          intakeAcknowledgement({
+            caseId: created.id,
+            to: parsed.data.email,
+            name: parsed.data.name,
+            reviewPosition: placement.reviewPosition,
+            reviewWeekOf: placement.reviewWeekOf,
+            waitlisted: placement.waitlisted,
+          }),
+        );
+        messageId = thread.messageId;
+      } catch (error) {
+        console.error("intake_acknowledgement_draft_failed", error);
+      }
+      if (messageId && gmail.applyCaseLabels) {
+        try {
+          await gmail.applyCaseLabels(messageId);
+        } catch (error) {
+          console.error("intake_acknowledgement_label_failed", error);
+        }
+      }
+    }
+
+    return c.json(
+      {
+        caseToken: created.publicToken,
+        next,
+        reviewPosition: placement.reviewPosition,
+        reviewWeekOf: placement.reviewWeekOf,
+      },
+      201,
+    );
   });
 
   app.get("/cases/:token", async (c) => {
@@ -142,3 +204,11 @@ const attachmentLikePath =
 
 const credentialLikeText =
   /\b(?:api[_ -]?key|bearer\s+[a-z0-9._-]+|pass(?:word|wd)?|private[_ -]?key|secret|token)\b/i;
+
+const positiveInteger = (value: string | undefined): number | null => {
+  if (!value || !/^\d+$/.test(value.trim())) {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+};

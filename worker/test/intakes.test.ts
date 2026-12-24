@@ -5,6 +5,7 @@ import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Env } from "../src/env";
 import { createIntakeRoutes } from "../src/routes/intakes";
+import type { DiscoveryMessageRequest, GmailClient } from "../src/integrations/gmail";
 
 const SITE_ORIGIN = "https://www.sulemanji.com";
 const testEnv = env as unknown as Env;
@@ -13,13 +14,15 @@ const valid = {
   name: "Ada Lovelace",
   email: "ada@example.com",
   contextType: "professional",
-  workshopCategory: "github_codebase_review",
+  workshopCategory: "finish_ai_built_app",
   problem:
-    "A recurring intake process is copied manually between email and a tracker.",
+    "I built a booking tool with an AI assistant. It works in the demo but drops bookings.",
   desiredOutcome:
-    "A reviewed workflow with explicit handoffs and approval boundaries.",
-  priorAttempts: "A spreadsheet checklist.",
-  sanitizedLinks: [],
+    "Customers can book and pay without me re-entering anything by hand.",
+  priorAttempts: "I asked the same assistant to fix it three times.",
+  aiToolsUsed: "Lovable and Cursor",
+  referralSource: "reddit",
+  sanitizedLinks: ["https://github.com/ada/booking-tool"],
   path: "normal",
   termsAccepted: true,
   turnstileToken: "test-pass",
@@ -27,7 +30,24 @@ const valid = {
 };
 
 describe("intake routes", () => {
+  const draftRequests: DiscoveryMessageRequest[] = [];
+  const labelCalls: string[] = [];
+  const fakeGmail: Pick<
+    GmailClient,
+    "createDiscoveryThread" | "applyCaseLabels"
+  > = {
+    createDiscoveryThread: async (request: DiscoveryMessageRequest) => {
+      draftRequests.push(request);
+      return { draftId: "draft-1", messageId: "message-1", threadId: "thread-1" };
+    },
+    applyCaseLabels: async (messageId: string) => {
+      labelCalls.push(messageId);
+    },
+  };
+
   beforeEach(async () => {
+    draftRequests.length = 0;
+    labelCalls.length = 0;
     Object.assign(testEnv, {
       TURNSTILE_TEST_BYPASS: "test-pass",
       PUBLIC_OFFER_MODE: "active",
@@ -42,10 +62,13 @@ describe("intake routes", () => {
     expect(response.headers.get("Access-Control-Allow-Origin")).toBe(
       SITE_ORIGIN,
     );
-    await expect(response.json()).resolves.toEqual({
-      caseToken: expect.any(String),
-      next: "normal_queue",
-    });
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(Object.keys(body).sort()).toEqual(
+      ["caseToken", "next", "reviewPosition", "reviewWeekOf"].sort(),
+    );
+    expect(body.next).toBe("normal_queue");
+    expect(body.reviewPosition).toBe(1);
+    expect(typeof body.caseToken).toBe("string");
 
     const caseRecord = await testEnv.DB.prepare(
       "SELECT status, path FROM cases WHERE email = ?",
@@ -55,10 +78,36 @@ describe("intake routes", () => {
     expect(caseRecord).toEqual({ status: "normal_queue", path: "normal" });
   });
 
+  it("stores the AI tools used, the referral source and the new category", async () => {
+    const response = await postIntake(valid);
+    expect(response.status).toBe(201);
+
+    const row = await testEnv.DB.prepare(
+      "SELECT workshop_category, ai_tools_used, referral_source FROM intakes",
+    ).first<{ workshop_category: string; ai_tools_used: string; referral_source: string }>();
+
+    expect(row).toEqual({
+      workshop_category: "finish_ai_built_app",
+      ai_tools_used: "Lovable and Cursor",
+      referral_source: "reddit",
+    });
+  });
+
+  it("defaults the two new fields when a client omits them", async () => {
+    const { aiToolsUsed, referralSource, ...legacy } = valid;
+    const response = await postIntake(legacy);
+
+    expect(response.status).toBe(201);
+    const row = await testEnv.DB.prepare(
+      "SELECT ai_tools_used, referral_source FROM intakes",
+    ).first<{ ai_tools_used: string; referral_source: string }>();
+    expect(row).toEqual({ ai_tools_used: "", referral_source: "other" });
+  });
+
   it("persists the selected workshop category", async () => {
     const response = await postIntake({
       ...valid,
-      workshopCategory: "ai_business_operations",
+      workshopCategory: "dashboard_or_report",
     });
 
     expect(response.status).toBe(201);
@@ -67,7 +116,7 @@ describe("intake routes", () => {
     )
       .bind(valid.email)
       .first<{ workshop_category: string }>();
-    expect(intake).toEqual({ workshop_category: "ai_business_operations" });
+    expect(intake).toEqual({ workshop_category: "dashboard_or_report" });
   });
 
   it("defaults missing workshop category for legacy submissions", async () => {
@@ -104,6 +153,30 @@ describe("intake routes", () => {
     expect(response.status).toBe(422);
     await expect(response.json()).resolves.toEqual({ error: "invalid_intake" });
     await expect(caseCount()).resolves.toBe(0);
+  });
+
+  it("rejects AI tools text over 300 characters", async () => {
+    const response = await postIntake({ ...valid, aiToolsUsed: "x".repeat(301) });
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: "invalid_intake" });
+    expect(await caseCount()).toBe(0);
+  });
+
+  it("accepts AI tools text of exactly 300 characters", async () => {
+    const response = await postIntake({
+      ...valid,
+      aiToolsUsed: "x".repeat(300),
+    });
+
+    expect(response.status).toBe(201);
+    expect(await caseCount()).toBe(1);
+  });
+
+  it("rejects an unknown referral source", async () => {
+    const response = await postIntake({ ...valid, referralSource: "billboard" });
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: "invalid_intake" });
+    expect(await caseCount()).toBe(0);
   });
 
   it("silently accepts honeypot submissions without persistence", async () => {
@@ -261,27 +334,163 @@ describe("intake routes", () => {
     await expect(caseCount()).resolves.toBe(0);
   });
 
-  it("returns only customer-safe state for a public case token", async () => {
-    const created = await postIntake({ ...valid, path: "priority" });
-    const { caseToken } = (await created.json()) as { caseToken: string };
+  it("rejects the paid priority path on the public intake", async () => {
+    const response = await postIntake({ ...valid, path: "priority" });
 
-    const response = await SELF.fetch(
-      `https://api.example/v1/cases/${caseToken}`,
-      { headers: { origin: SITE_ORIGIN } },
-    );
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: "invalid_intake" });
+    expect(await caseCount()).toBe(0);
+  });
+
+  it("returns only public fields for a submitted case", async () => {
+    const created = (await (await postIntake(valid)).json()) as { caseToken: string };
+
+    const response = await SELF.fetch(`https://api.example/v1/cases/${created.caseToken}`);
 
     expect(response.status).toBe(200);
-    expect(response.headers.get("Access-Control-Allow-Origin")).toBe(
-      SITE_ORIGIN,
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(Object.keys(body).sort()).toEqual(
+      ["closedAt", "contextType", "createdAt", "path", "status", "updatedAt"].sort(),
     );
-    await expect(response.json()).resolves.toEqual({
-      contextType: "professional",
-      path: "priority",
-      status: "checkout_pending",
-      createdAt: expect.any(String),
-      updatedAt: expect.any(String),
-      closedAt: null,
-    });
+    expect(body.status).toBe("normal_queue");
+  });
+
+  it("keeps a submission above the weekly cap and names the following week", async () => {
+    const previous = testEnv.FREE_REVIEW_WEEKLY_CAP;
+    Object.assign(testEnv, { FREE_REVIEW_WEEKLY_CAP: "2" });
+
+    try {
+      const first = (await (await postIntake(valid)).json()) as {
+        reviewPosition: number;
+        reviewWeekOf: string;
+      };
+      await postIntake(valid);
+      const thirdResponse = await postIntake(valid);
+      const third = (await thirdResponse.json()) as {
+        reviewPosition: number;
+        reviewWeekOf: string;
+      };
+
+      expect(thirdResponse.status).toBe(201);
+      expect(first.reviewPosition).toBe(1);
+      expect(third.reviewPosition).toBe(3);
+      expect(third.reviewWeekOf).not.toBe(first.reviewWeekOf);
+      expect(await caseCount()).toBe(3);
+    } finally {
+      testEnv.FREE_REVIEW_WEEKLY_CAP = previous;
+    }
+  });
+
+  it("restores the default cap of ten when the variable is blank", async () => {
+    const previous = testEnv.FREE_REVIEW_WEEKLY_CAP;
+    Object.assign(testEnv, { FREE_REVIEW_WEEKLY_CAP: "" });
+
+    try {
+      const firstResponse = await postIntake(valid);
+      const first = (await firstResponse.json()) as { reviewWeekOf: string };
+      for (let i = 1; i < 10; i += 1) {
+        expect((await postIntake(valid)).status).toBe(201);
+      }
+      const eleventh = (await (await postIntake(valid)).json()) as {
+        reviewPosition: number;
+        reviewWeekOf: string;
+      };
+
+      expect(firstResponse.status).toBe(201);
+      expect(eleventh.reviewPosition).toBe(11);
+      expect(eleventh.reviewWeekOf).not.toBe(first.reviewWeekOf);
+    } finally {
+      testEnv.FREE_REVIEW_WEEKLY_CAP = previous;
+    }
+  });
+
+  it("falls back to ten when the cap variable is malformed", async () => {
+    const previous = testEnv.FREE_REVIEW_WEEKLY_CAP;
+    testEnv.FREE_REVIEW_WEEKLY_CAP = "2.5";
+    try {
+      const firstResponse = await postIntake(valid);
+      const first = (await firstResponse.json()) as {
+        reviewWeekOf: string;
+      };
+      for (let i = 1; i < 3; i += 1) {
+        expect((await postIntake(valid)).status).toBe(201);
+      }
+      const fourthResponse = await postIntake(valid);
+      const fourth = (await fourthResponse.json()) as {
+        reviewPosition: number;
+        reviewWeekOf: string;
+      };
+      for (let i = 4; i < 10; i += 1) {
+        expect((await postIntake(valid)).status).toBe(201);
+      }
+      const eleventh = (await (await postIntake(valid)).json()) as { reviewPosition: number };
+
+      expect(firstResponse.status).toBe(201);
+      expect(fourthResponse.status).toBe(201);
+      expect(fourth.reviewWeekOf).toBe(first.reviewWeekOf);
+      expect(eleventh.reviewPosition).toBe(11);
+    } finally {
+      testEnv.FREE_REVIEW_WEEKLY_CAP = previous;
+    }
+  });
+
+  it("prepares an acknowledgement draft for the owner and labels its thread", async () => {
+    const app = new Hono<{ Bindings: Env }>();
+    app.route(
+      "/v1",
+      createIntakeRoutes({ gmailForEnv: () => fakeGmail }),
+    );
+    const response = await app.fetch(
+      new Request("https://api.example/v1/intakes", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify(valid),
+      }),
+      testEnv,
+    );
+    const body = (await response.json()) as {
+      reviewPosition: number;
+      reviewWeekOf: string;
+    };
+
+    expect(response.status).toBe(201);
+    expect(draftRequests).toHaveLength(1);
+    const draft = draftRequests[0];
+    if (!draft) throw new Error("no acknowledgement draft was prepared");
+    expect(draft.to).toBe("ada@example.com");
+    expect(draft.subject).toBe(
+      "Your submission to Suleman Manji: review slot 1",
+    );
+    expect(draft.bodyText).toContain(
+      `Your review slot is ${body.reviewPosition} in the week of ${body.reviewWeekOf}.`,
+    );
+    expect(draft.bodyText).not.toContain("$");
+    expect(labelCalls).toEqual(["message-1"]);
+  });
+
+  it("still accepts the intake when the draft cannot be created", async () => {
+    const app = new Hono<{ Bindings: Env }>();
+    app.route(
+      "/v1",
+      createIntakeRoutes({
+        gmailForEnv: () => ({
+          createDiscoveryThread: async () => {
+            throw new Error("gmail unavailable");
+          },
+        }),
+      }),
+    );
+    const response = await app.fetch(
+      new Request("https://api.example/v1/intakes", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify(valid),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(201);
+    expect(await caseCount()).toBe(1);
   });
 });
 
@@ -331,6 +540,8 @@ const schemaStatements = [
       problem TEXT NOT NULL,
       desired_outcome TEXT NOT NULL,
       prior_attempts TEXT NOT NULL,
+      ai_tools_used TEXT NOT NULL DEFAULT '',
+      referral_source TEXT NOT NULL DEFAULT 'other',
       sanitized_links_json TEXT NOT NULL,
       redacted_at TEXT
     )`,

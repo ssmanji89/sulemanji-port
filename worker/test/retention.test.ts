@@ -12,6 +12,9 @@ import migration0003 from "../migrations/0003_payment_workflow_idempotency.sql?r
 import migration0004 from "../migrations/0004_automation_state.sql?raw";
 import migration0005 from "../migrations/0005_booking_retention.sql?raw";
 import migration0006 from "../migrations/0006_launch_review_and_quotes.sql?raw";
+import migration0007 from "../migrations/0007_agent_jobs.sql?raw";
+import migration0008 from "../migrations/0008_workshop_category.sql?raw";
+import migration0009 from "../migrations/0009_offer_reopen.sql?raw";
 import { runOperationalDigest } from "../src/scheduled/digest";
 import { runRetention, type RetentionGmailClient } from "../src/scheduled/retention";
 import type { Env } from "../src/env";
@@ -41,6 +44,7 @@ describe("retention", () => {
       problem: "[redacted]",
       desired_outcome: "[redacted]",
       prior_attempts: "[redacted]",
+      ai_tools_used: "[redacted]",
       sanitized_links_json: "[]",
       redacted_at: "2026-04-02T00:00:00.000Z",
     });
@@ -96,6 +100,9 @@ const loadMigrations = async (): Promise<D1Migration[]> =>
     migration("0004_automation_state.sql", migration0004),
     migration("0005_booking_retention.sql", migration0005),
     migration("0006_launch_review_and_quotes.sql", migration0006),
+    migration("0007_agent_jobs.sql", migration0007),
+    migration("0008_workshop_category.sql", migration0008),
+    migration("0009_offer_reopen.sql", migration0009),
   ];
 
 const migration = (name: string, text: string): D1Migration => ({
@@ -133,6 +140,7 @@ const splitSql = (text: string): string[] => {
 const resetMigrations = async (): Promise<void> => {
   for (const table of [
     "test_d1_migrations",
+    "agent_jobs",
     "calendar_events",
     "slot_holds",
     "session_quotes",
@@ -175,10 +183,18 @@ const seedClosedCase = async (id: string, closedAt: string): Promise<void> => {
     ),
     testEnv.DB.prepare(
       `INSERT INTO intakes (
-        case_id, problem, desired_outcome, prior_attempts,
+        case_id, problem, desired_outcome, prior_attempts, ai_tools_used,
         sanitized_links_json, redacted_at
-      ) VALUES (?, ?, ?, ?, ?, ?)`,
-    ).bind(id, "problem", "outcome", "attempts", "[\"https://example.com\"]", null),
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(
+      id,
+      "problem",
+      "outcome",
+      "attempts",
+      "Lovable and Cursor",
+      "[\"https://example.com\"]",
+      null,
+    ),
     testEnv.DB.prepare(
       `INSERT INTO discovery_state (
         case_id, workflow_id, gmail_thread_id, state_json,
@@ -225,8 +241,8 @@ const seedBooking = async (caseId: string): Promise<void> => {
 
 const intakeText = async (caseId: string) =>
   testEnv.DB.prepare(
-    `SELECT problem, desired_outcome, prior_attempts, sanitized_links_json,
-      redacted_at
+    `SELECT problem, desired_outcome, prior_attempts, ai_tools_used,
+      sanitized_links_json, redacted_at
     FROM intakes
     WHERE case_id = ?`,
   )

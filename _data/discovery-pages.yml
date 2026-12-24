@@ -6,6 +6,7 @@ pages:
   - {id: experience, class: core-profile, route: /experience/}
   - {id: work, class: core-profile, route: /work/}
   - {id: contact, class: public-support, route: /contact/}
+  - {id: work-with-me, class: public-support, route: /work-with-me/}
   - {id: writing, class: core-profile, route: /writing}
   - {id: resume, class: core-profile, route: /resume/}
   - {id: privacy, class: public-support, route: /privacy}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import fixtures from "./fixtures/discovery-cases.json";
 import {
   AgentDecision,
+  AgentInputSchema,
   type AgentInput,
 } from "../src/agent/contracts";
 import { evaluateRisk } from "../src/domain/risk";
@@ -39,7 +40,7 @@ describe("agent contracts and risk policy", () => {
     const safeRoutine = fixtures.find((fixture) => fixture.name === "safe routine")!
       .input as AgentInput;
 
-    expect(safeRoutine.intake.workshopCategory).toBe("ai_business_operations");
+    expect(() => AgentInputSchema.parse(safeRoutine)).not.toThrow();
   });
 
   it("holds regulated, surveillance, credential, third-party-sensitive, destructive, and topic-expansion cases before model calls", () => {

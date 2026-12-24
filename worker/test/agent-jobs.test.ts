@@ -9,6 +9,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import migration0001 from "../migrations/0001_cases.sql?raw";
 import migration0002 from "../migrations/0002_priority_discovery.sql?raw";
 import migration0007 from "../migrations/0007_agent_jobs.sql?raw";
+import migration0008 from "../migrations/0008_workshop_category.sql?raw";
+import migration0009 from "../migrations/0009_offer_reopen.sql?raw";
 import { D1CaseRepository } from "../src/repositories/cases";
 
 const db = (env as unknown as { DB: D1Database }).DB;
@@ -103,7 +105,7 @@ const agentInput = (caseId: string, latestMessage: string) => ({
   launchReviewRequired: true,
   intake: {
     contextType: "professional" as const,
-    workshopCategory: "ai_business_operations" as const,
+    workshopCategory: "dashboard_or_report" as const,
     problem: "I need help prioritizing a messy intake workflow across teams.",
     desiredOutcome: "A practical automation blueprint and session agenda.",
     priorAttempts: "",
@@ -118,6 +120,8 @@ const loadMigrations = async (): Promise<D1Migration[]> =>
     migration("0001_cases.sql", migration0001),
     migration("0002_priority_discovery.sql", migration0002),
     migration("0007_agent_jobs.sql", migration0007),
+    migration("0008_workshop_category.sql", migration0008),
+    migration("0009_offer_reopen.sql", migration0009),
   ];
 
 const migration = (name: string, text: string): D1Migration => ({

@@ -13,6 +13,9 @@ import migration0003 from "../migrations/0003_payment_workflow_idempotency.sql?r
 import migration0004 from "../migrations/0004_automation_state.sql?raw";
 import migration0005 from "../migrations/0005_booking_retention.sql?raw";
 import migration0006 from "../migrations/0006_launch_review_and_quotes.sql?raw";
+import migration0007 from "../migrations/0007_agent_jobs.sql?raw";
+import migration0008 from "../migrations/0008_workshop_category.sql?raw";
+import migration0009 from "../migrations/0009_offer_reopen.sql?raw";
 import {
   createGoogleCalendarAdapter,
   type CalendarAdapter,
@@ -83,6 +86,32 @@ describe("Google Calendar adapter", () => {
     expect(freeBusyRequest).toBeDefined();
     expect(freeBusyRequest?.init?.body).not.toContain("summary");
   });
+
+  it("offers only evening and weekend start times", async () => {
+    const fakeFetch = (async (url: URL | RequestInfo, init?: RequestInit) => {
+      if (String(url) === "https://oauth2.googleapis.com/token") {
+        return Response.json({ access_token: "access_token", expires_in: 3600 });
+      }
+      return Response.json({ calendars: { primary: { busy: [] } } });
+    }) as typeof fetch;
+
+    const calendar = createGoogleCalendarAdapter(
+      { clientId: "client", clientSecret: "secret", refreshToken: "refresh" },
+      fakeFetch,
+    );
+
+    const windows = await calendar.listAvailability({
+      calendarId: "primary",
+      durationMinutes: 60,
+      from: "2026-12-21T06:00:00.000Z", // Monday 00:00 in Central time.
+      to: "2026-12-22T06:00:00.000Z", // Tuesday 00:00 in Central time.
+    });
+
+    expect(windows.map((window) => window.startsAt)).toEqual([
+      "2026-12-22T02:00:00.000Z", // Monday 20:00
+      "2026-12-22T03:00:00.000Z", // Monday 21:00
+    ]);
+  });
 });
 
 describe("private quote routes", () => {
@@ -135,8 +164,8 @@ describe("private quote routes", () => {
       },
       windows: [
         {
-          startsAt: "2026-07-14T15:00:00.000Z",
-          endsAt: "2026-07-14T16:30:00.000Z",
+          startsAt: "2026-07-15T01:00:00.000Z", // Tuesday 20:00 in Central time (UTC-5).
+          endsAt: "2026-07-15T02:30:00.000Z", // Tuesday 21:30.
         },
       ],
     });
@@ -151,8 +180,8 @@ describe("private quote routes", () => {
         method: "POST",
         headers: { "content-type": "application/json", origin: SITE_ORIGIN },
         body: JSON.stringify({
-          startsAt: "2026-07-14T15:00:00.000Z",
-          endsAt: "2026-07-14T16:30:00.000Z",
+          startsAt: "2026-07-15T01:00:00.000Z", // Tuesday 20:00 in Central time (UTC-5).
+          endsAt: "2026-07-15T02:30:00.000Z",
         }),
       }),
       testEnv,
@@ -190,8 +219,8 @@ describe("private quote routes", () => {
         method: "POST",
         headers: { "content-type": "application/json", origin: SITE_ORIGIN },
         body: JSON.stringify({
-          startsAt: "2026-07-14T15:00:00.000Z",
-          endsAt: "2026-07-14T16:30:00.000Z",
+          startsAt: "2026-07-15T01:00:00.000Z",
+          endsAt: "2026-07-15T02:30:00.000Z",
         }),
       }),
       testEnv,
@@ -212,8 +241,8 @@ describe("private quote routes", () => {
         method: "POST",
         headers: { "content-type": "application/json", origin: SITE_ORIGIN },
         body: JSON.stringify({
-          startsAt: "2026-07-14T15:00:00.000Z",
-          endsAt: "2026-07-14T16:30:00.000Z",
+          startsAt: "2026-07-15T01:00:00.000Z", // Tuesday 20:00 in Central time (UTC-5).
+          endsAt: "2026-07-15T02:30:00.000Z",
         }),
       }),
       testEnv,
@@ -221,7 +250,112 @@ describe("private quote routes", () => {
 
     expect(response.status).toBe(409);
     await expect(response.json()).resolves.toEqual({ error: "slot_unavailable" });
+    expect(calendar.freeCalls).toBe(1);
+    const holds = await testEnv.DB.prepare(
+      "SELECT COUNT(*) AS count FROM slot_holds",
+    ).first<{ count: number }>();
+    expect(holds?.count).toBe(0);
     expect(stripe.balanceRequests).toHaveLength(0);
+  });
+
+  it("rejects holds outside the call windows before any hold is created", async () => {
+    const { caseId, quote } = await createQuote();
+
+    const response = await app.fetch(
+      new Request(`${API_ORIGIN}/v1/quotes/${quote.publicToken}/holds`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify({
+          startsAt: "2026-12-23T20:00:00.000Z", // Wednesday 14:00 in Central time.
+          endsAt: "2026-12-23T21:30:00.000Z",
+        }),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({ error: "slot_unavailable" });
+    const holds = await testEnv.DB.prepare(
+      "SELECT COUNT(*) AS count FROM slot_holds",
+    ).first<{ count: number }>();
+    expect(holds?.count).toBe(0);
+    expect(calendar.freeCalls).toBe(0);
+    expect(stripe.balanceRequests).toHaveLength(0);
+    await expect(caseStatus(caseId)).resolves.toBe("priority_scheduling");
+  });
+
+  it("rejects an early Saturday hold before any hold is created", async () => {
+    const { caseId, quote } = await createQuote();
+
+    const response = await app.fetch(
+      new Request(`${API_ORIGIN}/v1/quotes/${quote.publicToken}/holds`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify({
+          startsAt: "2026-12-26T07:00:00.000Z", // Saturday 01:00 in Central time.
+          endsAt: "2026-12-26T08:30:00.000Z",
+        }),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({ error: "slot_unavailable" });
+    const holds = await testEnv.DB.prepare(
+      "SELECT COUNT(*) AS count FROM slot_holds",
+    ).first<{ count: number }>();
+    expect(holds?.count).toBe(0);
+    expect(calendar.freeCalls).toBe(0);
+    expect(stripe.balanceRequests).toHaveLength(0);
+    await expect(caseStatus(caseId)).resolves.toBe("priority_scheduling");
+  });
+
+  it("rejects a hold whose start time is not a date", async () => {
+    const { caseId, quote } = await createQuote();
+
+    const response = await app.fetch(
+      new Request(`${API_ORIGIN}/v1/quotes/${quote.publicToken}/holds`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify({
+          startsAt: "not-a-date",
+          endsAt: "2026-07-15T02:30:00.000Z",
+        }),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({ error: "invalid_hold" });
+    expect(calendar.freeCalls).toBe(0);
+    expect(stripe.balanceRequests).toHaveLength(0);
+    await expect(caseStatus(caseId)).resolves.toBe("priority_scheduling");
+  });
+
+  it("rejects a hold whose end time is not a date", async () => {
+    const { caseId, quote } = await createQuote();
+
+    const response = await app.fetch(
+      new Request(`${API_ORIGIN}/v1/quotes/${quote.publicToken}/holds`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: SITE_ORIGIN },
+        body: JSON.stringify({
+          startsAt: "2026-07-15T01:00:00.000Z", // Tuesday 20:00 in Central time (UTC-5).
+          endsAt: "not-a-date",
+        }),
+      }),
+      testEnv,
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({ error: "invalid_hold" });
+    expect(calendar.freeCalls).toBe(0);
+    const holds = await testEnv.DB.prepare(
+      "SELECT COUNT(*) AS count FROM slot_holds",
+    ).first<{ count: number }>();
+    expect(holds?.count).toBe(0);
+    expect(stripe.balanceRequests).toHaveLength(0);
+    await expect(caseStatus(caseId)).resolves.toBe("priority_scheduling");
   });
 
   const createQuote = async (): Promise<{
@@ -245,17 +379,19 @@ describe("private quote routes", () => {
 
 class FakeCalendarAdapter implements CalendarAdapter {
   free = true;
+  freeCalls = 0;
 
   async listAvailability(): Promise<Array<{ startsAt: string; endsAt: string }>> {
     return [
       {
-        startsAt: "2026-07-14T15:00:00.000Z",
-        endsAt: "2026-07-14T16:30:00.000Z",
+        startsAt: "2026-07-15T01:00:00.000Z",
+        endsAt: "2026-07-15T02:30:00.000Z",
       },
     ];
   }
 
   async isFree(): Promise<boolean> {
+    this.freeCalls += 1;
     return this.free;
   }
 
@@ -283,6 +419,9 @@ const loadMigrations = async (): Promise<D1Migration[]> =>
     migration("0004_automation_state.sql", migration0004),
     migration("0005_booking_retention.sql", migration0005),
     migration("0006_launch_review_and_quotes.sql", migration0006),
+    migration("0007_agent_jobs.sql", migration0007),
+    migration("0008_workshop_category.sql", migration0008),
+    migration("0009_offer_reopen.sql", migration0009),
   ];
 
 const migration = (name: string, text: string): D1Migration => ({
@@ -327,6 +466,7 @@ const splitSql = (text: string): string[] => {
 const resetMigrations = async (): Promise<void> => {
   for (const table of [
     "test_d1_migrations",
+    "agent_jobs",
     "calendar_events",
     "slot_holds",
     "session_quotes",

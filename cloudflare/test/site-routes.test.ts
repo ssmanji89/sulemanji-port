@@ -4,7 +4,6 @@ import { resolveRoute, serveSite, type RouteRule, type SiteEnv } from '../src/si
 const rules: RouteRule[] = [
   { source: '/writing/', kind: 'redirect', target: '/writing', status: 301 },
   { source: '/old-market/', kind: 'redirect', target: '/work/market-systems/', status: 301 },
-  { source: '/work-with-me/', kind: 'redirect', target: '/contact/', status: 301 },
   { source: '/workshop-intake/', kind: 'gone', destination: '/contact/' },
 ];
 

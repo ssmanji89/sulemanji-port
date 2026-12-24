@@ -26,10 +26,11 @@ describe.skipIf(!base)('built site in Wrangler Worker runtime', () => {
     }
   });
 
-  it('keeps retired routes closed and sends visitors to the public contact route', async () => {
-    const oldOffer = await fetch(`${base}/work-with-me/`, { redirect: 'manual' });
-    expect(oldOffer.status).toBe(301);
-    expect(new URL(oldOffer.headers.get('location')!).pathname).toBe('/contact/');
+  it('serves the offer page and keeps the retired intake closed', async () => {
+    const offer = await fetch(`${base}/work-with-me/`, { redirect: 'manual' });
+    expect(offer.status).toBe(200);
+    expect(offer.headers.get('location')).toBeNull();
+    expect(await offer.text()).toContain('work-with-me-intake');
     const intake = await fetch(`${base}/workshop-intake/`, { redirect: 'manual' });
     expect(intake.status).toBe(410);
     expect(new URL(intake.headers.get('location')!).pathname).toBe('/contact/');

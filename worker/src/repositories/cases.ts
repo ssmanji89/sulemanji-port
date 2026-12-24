@@ -75,8 +75,11 @@ export interface CaseRepository {
     meta: ConsentMeta,
     next: CaseStatus,
     event: string,
+    options?: CreateIntakeOptions,
   ): Promise<{ id: string; publicToken: string }>;
   getByPublicToken(token: string): Promise<PublicCase | null>;
+  /** Removes a case and every row that refers to it; a missing case is not an error. */
+  deleteByPublicToken(token: string): Promise<void>;
   transition(
     id: string,
     expected: CaseStatus,
@@ -133,6 +136,16 @@ export interface CreateSessionQuoteInput {
   totalCents: number;
   blueprintDeliveredAt: Date;
   now?: Date;
+}
+
+export interface CreateIntakeOptions {
+  /**
+   * True for the nightly check. No person accepted the terms, so no consent
+   * record is written. Consent records are immutable in the schema (trigger
+   * consents_no_delete) and a case cannot be deleted while one remains, which
+   * is what keeps this route from removing a real visitor's case.
+   */
+  automatedCheck?: boolean;
 }
 
 export interface CreatedSessionQuote {
@@ -403,6 +416,7 @@ export class D1CaseRepository implements CaseRepository {
     meta: ConsentMeta,
     next: CaseStatus,
     event: string,
+    options: CreateIntakeOptions = {},
   ): Promise<{ id: string; publicToken: string }> {
     if (!canTransition("intake_received", next)) {
       throw new Error(`Invalid case transition: intake_received to ${next}`);
@@ -417,7 +431,7 @@ export class D1CaseRepository implements CaseRepository {
     const publicTokenHash = await sha256(publicToken);
     const now = new Date().toISOString();
 
-    await this.db.batch([
+    const statements = [
       this.db
         .prepare(
           `INSERT INTO cases (
@@ -456,19 +470,25 @@ export class D1CaseRepository implements CaseRepository {
           JSON.stringify(parsedInput.sanitizedLinks),
           null,
         ),
-      this.db
-        .prepare(
-          `INSERT INTO consents (
-            id, case_id, terms_version, accepted_at, evidence_json
-          ) VALUES (?, ?, ?, ?, ?)`,
-        )
-        .bind(
-          consentId,
-          id,
-          meta.termsVersion,
-          meta.acceptedAt,
-          JSON.stringify(meta.evidence),
-        ),
+    ];
+    if (!options.automatedCheck) {
+      statements.push(
+        this.db
+          .prepare(
+            `INSERT INTO consents (
+              id, case_id, terms_version, accepted_at, evidence_json
+            ) VALUES (?, ?, ?, ?, ?)`,
+          )
+          .bind(
+            consentId,
+            id,
+            meta.termsVersion,
+            meta.acceptedAt,
+            JSON.stringify(meta.evidence),
+          ),
+      );
+    }
+    statements.push(
       this.db
         .prepare(
           `INSERT INTO audit_events (
@@ -495,9 +515,48 @@ export class D1CaseRepository implements CaseRepository {
           JSON.stringify({ from: "intake_received", to: next }),
           now,
         ),
-    ]);
+    );
+    await this.db.batch(statements);
 
     return { id, publicToken };
+  }
+
+  async deleteByPublicToken(token: string): Promise<void> {
+    const publicTokenHash = await sha256(token);
+    const row = await this.db
+      .prepare("SELECT id FROM cases WHERE public_token_hash = ?")
+      .bind(publicTokenHash)
+      .first<{ id: string }>();
+    if (!row) return;
+
+    // One transaction: children go before parents, so foreign keys hold.
+    // Deleting a consent row is refused by the schema; the whole batch then
+    // rolls back and nothing is removed.
+    const statements = [
+      `DELETE FROM calendar_events
+        WHERE hold_id IN (
+          SELECT slot_holds.id FROM slot_holds
+          INNER JOIN session_quotes ON session_quotes.id = slot_holds.quote_id
+          WHERE session_quotes.case_id = ?)`,
+      `DELETE FROM slot_holds
+        WHERE quote_id IN (SELECT id FROM session_quotes WHERE case_id = ?)`,
+      "DELETE FROM session_quotes WHERE case_id = ?",
+      "DELETE FROM agent_jobs WHERE case_id = ?",
+      "DELETE FROM workflow_events WHERE case_id = ?",
+      "DELETE FROM risk_decisions WHERE case_id = ?",
+      "DELETE FROM artifacts WHERE case_id = ?",
+      "DELETE FROM discovery_state WHERE case_id = ?",
+      "DELETE FROM gmail_threads WHERE case_id = ?",
+      "DELETE FROM credits WHERE case_id = ?",
+      "DELETE FROM payments WHERE case_id = ?",
+      "DELETE FROM consents WHERE case_id = ?",
+      "DELETE FROM intakes WHERE case_id = ?",
+      "DELETE FROM audit_events WHERE case_id = ?",
+      "DELETE FROM cases WHERE id = ?",
+    ];
+    await this.db.batch(
+      statements.map((sql) => this.db.prepare(sql).bind(row.id)),
+    );
   }
 
   async countCasesCreatedSince(createdSince: string): Promise<number> {

@@ -70,7 +70,7 @@ The smaller 42 mm objectives collect less light than 50 mm objectives. That matt
 
 I have not field-tested this model. This fit analysis uses Sky & Telescope's independent test and Celestron's [Nature DX ED 8x42 product page](https://www.celestron.com/products/nature-dx-ed-8x42mm-roof-binoculars). Check fit, condition, included items, seller, and return terms before buying.
 
-For the Moon–Pleiades pairing and other broad clusters, consider the [Celestron Nature DX ED 8x42 on Amazon](https://www.amazon.com/dp/B00KV718JE?tag=sullymanji-20) if an all-purpose handheld pair fits your needs. Do not buy binoculars for the Orionids. Meteors are better viewed without them.
+For the Moon–Pleiades pairing and other broad clusters, consider the [Celestron Nature DX ED 8x42 on Amazon](https://www.amazon.com/dp/B00KV718JE?tag=sullyman2026-20) if an all-purpose handheld pair fits your needs. Do not buy binoculars for the Orionids. Meteors are better viewed without them.
 
 ## Use a short observing plan
 

@@ -15,7 +15,7 @@ topics:
   - professional-practice
 ---
 
-The new Saver's Match is easy to compress into a headline: contribute to retirement in 2027 and the federal government may match part of the contribution. The useful version is a little less tidy. The contribution happens in 2027, eligibility depends on the tax return for that year, the claim is filed in 2028, and the resulting federal contribution needs an eligible destination that accepts it.
+The new Saver's Match is easy to compress into a headline: contribute for tax year 2027 and the federal government may match part of the contribution. The useful version is a little less tidy. Workplace-plan contributions generally must be made by the end of 2027, but an IRA contribution designated for 2027 may be made as late as the 2028 tax-filing deadline, without extensions. Eligibility depends on the 2027 tax return, the claim is filed in 2028, and the resulting federal contribution needs an eligible destination that accepts it.
 
 That makes the Saver's Match a two-year workflow, not an instant employer match and not a discount applied when money leaves a paycheck. Someone who may qualify should plan three linked decisions now: what contribution is sustainable, what records will support the later claim, and where the match can actually be deposited.
 
@@ -31,7 +31,7 @@ Other eligibility rules also matter. The person must be at least 18 by the end o
 
 ## Why is this a two-year workflow?
 
-The retirement contribution comes first. During 2027, an eligible person contributes to a qualifying workplace plan or IRA and keeps the records. The tax-return calculation comes later. The IRS says the person will claim the match by attaching the new Form 8880-A to the 2027 federal return filed in 2028.
+The retirement contribution comes first, but its deadline depends on the account. An eligible person generally makes qualifying workplace-plan contributions by the end of 2027. [IRS Notice 2026-48](https://www.irs.gov/irb/2026-35_IRB) provides an exception for a new or existing IRA: a contribution made after year-end can still count for 2027 if it is made by the 2028 tax-filing deadline, without extensions, and designated for 2027. Records should identify both the contribution date and the tax year designation. The IRS says the person will claim the match by attaching the new Form 8880-A to the 2027 federal return filed in 2028.
 
 That delay changes how the benefit should be explained. A worker should not expect an extra federal amount in each 2027 paycheck. An employer's own match, if the plan offers one, follows the plan's separate formula and timing. The Saver's Match is a federal contribution determined through the later tax filing.
 

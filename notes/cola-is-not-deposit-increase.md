@@ -40,7 +40,7 @@ Write down two numbers from current records: your current monthly benefit and th
 
 The difference between the new benefit and the new deductions is the monthly deposit estimate. Keep the benefit increase and the deduction changes on separate lines. That makes it easier to see why a deposit changed and to update the estimate if a premium notice arrives later.
 
-SSA says most recipients can view their COLA notice online through a personal my Social Security account, and mailed notices are sent during December. Use that notice for the benefit figure rather than applying the published percentage to an old net deposit. A net deposit already reflects deductions, so multiplying it by 1.036 can produce the wrong estimate.
+SSA says COLA notices are available online to most beneficiaries through the Message Center of a personal my Social Security account if they created the account by November 18, 2026, and opted into paperless notices. SSA says notices are mailed during December to recipients who are not enrolled in paperless notices. Use your notice for the benefit figure rather than applying the published percentage to an old net deposit. A net deposit already reflects deductions, so multiplying it by 1.036 can produce the wrong estimate.
 
 ## Keep the estimate in its lane
 

@@ -7,17 +7,17 @@ permalink: /notes/kitchen-scale-buying-guide-bowl-fit
 published: true
 published_on: "2026-12-30"
 publication_family: product-category-guide
-commercial_intent: affiliate
-disclosure_required: true
+commercial_intent: none
+disclosure_required: false
 time_horizon: durable
-reader: curious-reader
+reader: home cooks choosing a digital kitchen scale
 topics:
   - professional-practice
 ---
 
 A kitchen scale is useful when its reading stays visible, its range covers the job, and cleaning it does not become a chore. A large display or a claim of precision cannot make up for a bowl that blocks the numbers or a platform too small for the container you actually use.
 
-I work as a Sr. Services Engineer at Viyu Network Solutions. I prepared this consumer guide with materially agent-assisted research and drafting, using the public sources linked here. It is general product-selection guidance and does not describe or imply a Viyu product, system, customer, design, vendor relationship, workflow, evaluation method, or operating practice.
+This consumer guide was prepared with materially agent-assisted research and drafting, using the public sources linked here.
 
 The practical question is: **what should a home cook compare before buying a digital kitchen scale?** Start with your usual bowl or plate, the heaviest batch you expect to weigh, the smallest useful increment, and the cleanup routine. Then compare features. Many buyers can skip app connectivity and specialty modes entirely.
 
@@ -43,9 +43,7 @@ The [OXO Good Grips 11 lb Stainless Steel Food Scale](https://www.oxo.com/11-lb-
 
 I have not field-tested this model. Its manufacturer's page is the source for those features, not evidence that it is more accurate or durable than other scales. Before buying, compare the current manual, footprint, included batteries, warranty, seller, and return terms. Confirm the exact model number on the package or listing; similar names can refer to different versions.
 
-Some links on this page are paid links. I may earn a commission if you buy through them. As an Amazon Associate I earn from qualifying purchases. See the full [affiliate disclosure](/affiliate-disclosure).
-
-If the model and seller details match your needs, you can [check the OXO scale listing on Amazon](https://www.amazon.com/dp/B079D9B82W?tag=sullyman2026-20). Amazon's listing could not be read by my research tool, so use the maker's page to verify the model and specifications and confirm the current listing yourself. I do not rely on a listing's price, ratings, or availability here.
+The manufacturer's page is a starting point for checking whether the model fits your needs. Confirm the exact model number, manual, footprint, included batteries, warranty, seller, and return terms with the retailer before buying. I do not rely on a listing's price, ratings, availability, or seller claims here.
 
 ## Pay for the feature you will use
 

@@ -5,7 +5,7 @@ title: "A 3.6% COLA is not a 3.6% deposit increase"
 description: "A simple way for Social Security recipients to estimate what the 2027 COLA may change in their monthly cash flow."
 permalink: /notes/cola-is-not-deposit-increase
 published: true
-published_on: "2026-12-29"
+published_on: "2026-12-30"
 publication_family: professional-analysis
 commercial_intent: none
 disclosure_required: false

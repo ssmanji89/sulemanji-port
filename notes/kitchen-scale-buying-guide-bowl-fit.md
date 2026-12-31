@@ -10,7 +10,7 @@ publication_family: product-category-guide
 commercial_intent: none
 disclosure_required: false
 time_horizon: durable
-reader: home cooks choosing a digital kitchen scale
+reader: curious-reader
 topics:
   - professional-practice
 ---
@@ -43,7 +43,7 @@ The [OXO Good Grips 11 lb Stainless Steel Food Scale](https://www.oxo.com/11-lb-
 
 I have not field-tested this model. Its manufacturer's page is the source for those features, not evidence that it is more accurate or durable than other scales. Before buying, compare the current manual, footprint, included batteries, warranty, seller, and return terms. Confirm the exact model number on the package or listing; similar names can refer to different versions.
 
-The manufacturer's page is a starting point for checking whether the model fits your needs. Confirm the exact model number, manual, footprint, included batteries, warranty, seller, and return terms with the retailer before buying. I do not rely on a listing's price, ratings, availability, or seller claims here.
+The manufacturer's page is a starting point for checking whether the model fits your needs. Confirm the exact model number, manual, footprint, included batteries, warranty, seller, and return terms with the retailer before buying. This guide uses the manufacturer's page to illustrate feature fit; it does not compare current prices, ratings, availability, or sellers.
 
 ## Pay for the feature you will use
 

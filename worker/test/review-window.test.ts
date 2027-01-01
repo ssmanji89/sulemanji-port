@@ -79,3 +79,24 @@ describe("reviewPlacement", () => {
     );
   });
 });
+
+describe("multi-week review placement for one arrival cohort", () => {
+  it("preserves the original ordinal across year boundaries", () => {
+    const friday = new Date("2027-01-01T20:39:38Z");
+    for (const [position, monday] of [
+      [10, "2026-12-28"], [11, "2027-01-04"], [20, "2027-01-04"],
+      [21, "2027-01-11"], [31, "2027-01-18"],
+    ] as const) {
+      expect(reviewPlacement(position, 10, friday)).toEqual({
+        reviewPosition: position,
+        reviewWeekOf: monday,
+        waitlisted: position > 10,
+      });
+    }
+  });
+
+  it("advances civil weeks across both Chicago clock changes with a custom cap", () => {
+    expect(reviewPlacement(5, 2, new Date("2026-02-26T14:00:00Z")).reviewWeekOf).toBe("2026-03-09");
+    expect(reviewPlacement(5, 2, new Date("2026-10-22T14:00:00Z")).reviewWeekOf).toBe("2026-11-02");
+  });
+});

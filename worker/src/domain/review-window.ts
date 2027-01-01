@@ -104,12 +104,14 @@ export const reviewPlacement = (
   now: Date,
 ): ReviewPlacement => {
   const weekStart = weekStartCentral(now);
-  const waitlisted = countThisWeek > cap;
+  // This projects a single cohort. It does not reserve slots across cohorts.
+  // Treat Monday as a civil date so DST cannot shift it back to Sunday.
+  const weekOffset = Math.floor((Math.max(1, countThisWeek) - 1) / cap);
+  const monday = new Date(isoDateCentral(weekStart) + "T00:00:00Z");
+  monday.setUTCDate(monday.getUTCDate() + 7 * weekOffset);
   return {
     reviewPosition: countThisWeek,
-    reviewWeekOf: isoDateCentral(
-      waitlisted ? nextWeekStartCentral(weekStart) : weekStart,
-    ),
-    waitlisted,
+    reviewWeekOf: monday.toISOString().slice(0, 10),
+    waitlisted: weekOffset > 0,
   };
 };

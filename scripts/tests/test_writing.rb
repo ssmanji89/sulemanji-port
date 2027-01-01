@@ -360,6 +360,51 @@ class WritingTest < Minitest::Test
     )
   end
 
+  def test_required_tracking_parameter_must_be_single_and_nonblank
+    registry = WritingContract.commercial_registry(@source)
+    base = 'https://www.amazon.com/dp/B0H4X4X468?'
+    %w[
+      tag tag= tag=%20 tag=+ tag=fixture-20&tag=other-20
+      tag=fixture-20&tag=fixture-20 tag=&tag=fixture-20 %74ag=other-20&tag=fixture-20
+    ].each do |query|
+      result = WritingContract.classify_commercial_href(base + query, registry)
+      assert_equal 'unknown', result&.fetch('program'), query
+    end
+    %w[tag=fixture-20 %74ag=fixture%2D20 option=1&option=2&tag=fixture-20].each do |query|
+      result = WritingContract.classify_commercial_href(base + query, registry)
+      assert_equal 'amazon', result&.fetch('program'), query
+    end
+    assert_nil WritingContract.classify_commercial_href(base + 'option=1', registry)
+  end
+
+  def test_duplicate_tracking_parameters_stop_source_validation
+    publication_note(
+      'duplicate-tracking',
+      {'commercial_intent' => 'affiliate', 'disclosure_required' => true},
+      body: "## Product\n\nAs an Amazon Associate I earn from qualifying purchases.\n\n" \
+            "[Product](https://amazon.com/dp/B0H4X4X468?tag=fixture-20&tag=other-20)\n"
+    )
+    error = assert_raises(WritingContract::Error) { catalog }
+    assert_match(/unknown commercial link pattern/, error.message)
+  end
+
+  def test_rendered_article_rejects_an_extra_tracking_parameter
+    publication_note(
+      'rendered-tracking',
+      {'commercial_intent' => 'affiliate', 'disclosure_required' => true},
+      body: "## Product\n\nAs an Amazon Associate I earn from qualifying purchases.\n\n" \
+            "[Product](https://amazon.com/dp/B0H4X4X468?tag=fixture-20)\n"
+    )
+    build
+    verify
+    file = WritingContract.output(@site, '/notes/rendered-tracking')
+    original = file.read
+    assert_includes original, 'tag=fixture-20'
+    file.write(original.gsub('tag=fixture-20', 'tag=fixture-20&amp;%74ag=other-20'))
+    error = assert_raises(WritingContract::Error) { verify }
+    assert_match(/rendered commercial links changed/, error.message)
+  end
+
   def test_hidden_sponsorship_disclosure_is_rejected
     publication_note(
       'hidden-sponsor',

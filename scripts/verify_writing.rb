@@ -227,7 +227,8 @@ module WritingContract
   def classify_commercial_href(href, data_registry)
     value = href.to_s.strip
     uri = URI.parse(value)
-    query = URI.decode_www_form(uri.query.to_s).to_h
+    # Preserve repeated keys, including keys that match only after decoding.
+    query = URI.decode_www_form(uri.query.to_s).group_by(&:first)
     host = uri.host&.downcase
     if uri.scheme == 'https' && data_registry['unresolved_hosts'].include?(host)
       return {'program' => 'unknown', 'intent' => 'unknown', 'href' => value}
@@ -245,7 +246,13 @@ module WritingContract
                       false
                     end
       next unless root_match || https_match
-      next if rule['required_query'] && query[rule['required_query']].to_s.empty?
+      if rule['required_query']
+        matches = query[rule['required_query']]
+        next unless matches
+        if matches.length != 1 || matches.first.last.strip.empty?
+          return {'program' => 'unknown', 'intent' => 'unknown', 'href' => value}
+        end
+      end
       prefixes = Array(rule['path_prefixes'])
       next if !prefixes.empty? && prefixes.none? { |prefix| uri.path.start_with?(prefix) }
 
